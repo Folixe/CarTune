@@ -1,0 +1,447 @@
+{
+    "algorithm": "group-median-v1",
+    "version": "median-v1-797340c2a564",
+    "rates": {
+        "mdf_18mm": {
+            "low": 230000,
+            "high": 300000,
+            "source": "https://suksesperkasaforestama.com/article/particle-board-vs-mdf"
+        }
+    },
+    "listing_count": 14,
+    "transaction_count": 0,
+    "evaluation": {
+        "method": "leave-one-seller-out; first advertised model and diameter; unspecified finish/design",
+        "predicted": 5,
+        "total": 14,
+        "mae_idr": 154336,
+        "baseline_mae_idr": 85468
+    },
+    "workshop_evaluation": {
+        "method": "chronological_holdout",
+        "tested": 0,
+        "predicted": 0,
+        "mae_idr": null
+    },
+    "groups": {
+        "market": {
+            "avanza|12|bebas|bebas": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Avanza / Xenia \u00b7 All New 2022",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-12-inch-all-new-avanza-xenia-2022-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00156"
+                    }
+                ]
+            },
+            "avanza|12|bebas|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Avanza / Xenia \u00b7 All New 2022",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-12-inch-all-new-avanza-xenia-2022-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00156"
+                    }
+                ]
+            },
+            "avanza|12|sealed|bebas": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Avanza / Xenia \u00b7 All New 2022",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-12-inch-all-new-avanza-xenia-2022-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00156"
+                    }
+                ]
+            },
+            "avanza|12|sealed|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Avanza / Xenia \u00b7 All New 2022",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-12-inch-all-new-avanza-xenia-2022-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00156"
+                    }
+                ]
+            },
+            "calya|10|bebas|bebas": {
+                "point": 380000,
+                "low": 380000,
+                "high": 380000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Elik.audio \u00b7 Calya / Sigra",
+                        "url": "https://shopee.co.id/Box-sudut-Calya-Sigra-10-12-inch-Pnp-i.189027058.21543730167"
+                    }
+                ]
+            },
+            "calya|12|bebas|bebas": {
+                "point": 360000,
+                "low": 340000,
+                "high": 380000,
+                "count": 2,
+                "sources": [
+                    {
+                        "title": "Elik.audio \u00b7 Calya / Sigra",
+                        "url": "https://shopee.co.id/Box-sudut-Calya-Sigra-10-12-inch-Pnp-i.189027058.21543730167"
+                    },
+                    {
+                        "title": "Audio78 \u00b7 Calya / Sigra",
+                        "url": "https://www.lazada.co.id/tag/bok-speker-sudut-all-new-teeios/"
+                    }
+                ]
+            },
+            "granmax|10|bebas|bebas": {
+                "point": 305000,
+                "low": 305000,
+                "high": 305000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Audio Bli Net \u00b7 Gran Max",
+                        "url": "https://www.blibli.com/jual/box-audio-mobil-12-inch"
+                    }
+                ]
+            },
+            "granmax|12|bebas|bebas": {
+                "point": 220000,
+                "low": 135000,
+                "high": 305000,
+                "count": 2,
+                "sources": [
+                    {
+                        "title": "Audio Bli Net \u00b7 Gran Max",
+                        "url": "https://www.blibli.com/jual/box-audio-mobil-12-inch"
+                    },
+                    {
+                        "title": "Sumber audio pratama \u00b7 Gran Max",
+                        "url": "https://www.blibli.com/jual/box-subwoofer-12-inch-kotak"
+                    }
+                ]
+            },
+            "hrv|10|bebas|bebas": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 HR-V \u00b7 2010-2018 (judul toko)",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-pasif-mobil-hrv-2010-2018-high-quality/ps--HAA-70437-00254"
+                    }
+                ]
+            },
+            "hrv|10|bebas|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 HR-V \u00b7 2010-2018 (judul toko)",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-pasif-mobil-hrv-2010-2018-high-quality/ps--HAA-70437-00254"
+                    }
+                ]
+            },
+            "hrv|12|bebas|bebas": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 HR-V \u00b7 2010-2018 (judul toko)",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-pasif-mobil-hrv-2010-2018-high-quality/ps--HAA-70437-00254"
+                    }
+                ]
+            },
+            "hrv|12|bebas|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 HR-V \u00b7 2010-2018 (judul toko)",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-pasif-mobil-hrv-2010-2018-high-quality/ps--HAA-70437-00254"
+                    }
+                ]
+            },
+            "innova|10|bebas|bebas": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 2,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 2004-2014",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-12-inch-oem-toyota-innova-2004-2014-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00759"
+                    },
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 Reborn",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-inch-oem-toyota-innova-reborn-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00681"
+                    }
+                ]
+            },
+            "innova|10|bebas|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 2004-2014",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-12-inch-oem-toyota-innova-2004-2014-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00759"
+                    }
+                ]
+            },
+            "innova|10|sealed|bebas": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 2,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 2004-2014",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-12-inch-oem-toyota-innova-2004-2014-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00759"
+                    },
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 Reborn",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-inch-oem-toyota-innova-reborn-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00681"
+                    }
+                ]
+            },
+            "innova|10|sealed|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 2004-2014",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-12-inch-oem-toyota-innova-2004-2014-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00759"
+                    }
+                ]
+            },
+            "innova|12|bebas|bebas": {
+                "point": 474500,
+                "low": 349000,
+                "high": 600000,
+                "count": 2,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 2004-2014",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-12-inch-oem-toyota-innova-2004-2014-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00759"
+                    },
+                    {
+                        "title": "adsaudio \u00b7 Innova \u00b7 Reborn 2016/2018 (judul toko)",
+                        "url": "https://www.lazada.co.id/tag/bok-speker-sudut-all-new-teeios/"
+                    }
+                ]
+            },
+            "innova|12|bebas|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 2004-2014",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-12-inch-oem-toyota-innova-2004-2014-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00759"
+                    }
+                ]
+            },
+            "innova|12|sealed|bebas": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 2004-2014",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-12-inch-oem-toyota-innova-2004-2014-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00759"
+                    }
+                ]
+            },
+            "innova|12|sealed|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Innova \u00b7 2004-2014",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-10-12-inch-oem-toyota-innova-2004-2014-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00759"
+                    }
+                ]
+            },
+            "jazz|12|bebas|bebas": {
+                "point": 340000,
+                "low": 340000,
+                "high": 340000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Audio78 \u00b7 Jazz \u00b7 All New",
+                        "url": "https://www.lazada.co.id/tag/bok-speker-sudut-all-new-teeios/"
+                    }
+                ]
+            },
+            "rush|12|bebas|bebas": {
+                "point": 340000,
+                "low": 340000,
+                "high": 340000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Audio78 \u00b7 Rush / Terios \u00b7 All New",
+                        "url": "https://www.lazada.co.id/tag/bok-speker-sudut-all-new-teeios/"
+                    }
+                ]
+            },
+            "sigra|10|bebas|bebas": {
+                "point": 380000,
+                "low": 380000,
+                "high": 380000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Elik.audio \u00b7 Calya / Sigra",
+                        "url": "https://shopee.co.id/Box-sudut-Calya-Sigra-10-12-inch-Pnp-i.189027058.21543730167"
+                    }
+                ]
+            },
+            "sigra|12|bebas|bebas": {
+                "point": 360000,
+                "low": 340000,
+                "high": 380000,
+                "count": 2,
+                "sources": [
+                    {
+                        "title": "Elik.audio \u00b7 Calya / Sigra",
+                        "url": "https://shopee.co.id/Box-sudut-Calya-Sigra-10-12-inch-Pnp-i.189027058.21543730167"
+                    },
+                    {
+                        "title": "Audio78 \u00b7 Calya / Sigra",
+                        "url": "https://www.lazada.co.id/tag/bok-speker-sudut-all-new-teeios/"
+                    }
+                ]
+            },
+            "terios|12|bebas|bebas": {
+                "point": 340000,
+                "low": 340000,
+                "high": 340000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Audio78 \u00b7 Rush / Terios \u00b7 All New",
+                        "url": "https://www.lazada.co.id/tag/bok-speker-sudut-all-new-teeios/"
+                    }
+                ]
+            },
+            "xenia|12|bebas|bebas": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Avanza / Xenia \u00b7 All New 2022",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-12-inch-all-new-avanza-xenia-2022-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00156"
+                    }
+                ]
+            },
+            "xenia|12|bebas|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Avanza / Xenia \u00b7 All New 2022",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-12-inch-all-new-avanza-xenia-2022-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00156"
+                    }
+                ]
+            },
+            "xenia|12|sealed|bebas": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Avanza / Xenia \u00b7 All New 2022",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-12-inch-all-new-avanza-xenia-2022-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00156"
+                    }
+                ]
+            },
+            "xenia|12|sealed|vinil": {
+                "point": 600000,
+                "low": 600000,
+                "high": 600000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio \u00b7 Avanza / Xenia \u00b7 All New 2022",
+                        "url": "https://www.blibli.com/p/box-sudut-subwoofer-12-inch-all-new-avanza-xenia-2022-bahan-mdf-18mm-audio-mobil/ps--HAA-70437-00156"
+                    }
+                ]
+            },
+            "|10|bebas|bebas": {
+                "point": 250000,
+                "low": 250000,
+                "high": 250000,
+                "count": 1,
+                "sources": [
+                    {
+                        "title": "Happy Audio",
+                        "url": "https://www.blibli.com/p/box-subwoofer-audio-mobil-10-inch-besar-mdf-tebal-18mm-hitam-high-quality/ps--HAA-70437-00309"
+                    }
+                ]
+            },
+            "|12|bebas|bebas": {
+                "point": 347330,
+                "low": 269660,
+                "high": 500000,
+                "count": 2,
+                "sources": [
+                    {
+                        "title": "Pelita Jaya Shop",
+                        "url": "https://ec-mall.akulaku.com/mobile/product/detail?skuId=1482708176&spuId=349577140"
+                    },
+                    {
+                        "title": "Garasi Jo Han",
+                        "url": "https://shopee.co.id/Box-Subwoofer-ported-12-inch-i.220255900.11556437585"
+                    }
+                ]
+            },
+            "|12|ported|bebas": {
+                "point": 347330,
+                "low": 269660,
+                "high": 500000,
+                "count": 2,
+                "sources": [
+                    {
+                        "title": "Pelita Jaya Shop",
+                        "url": "https://ec-mall.akulaku.com/mobile/product/detail?skuId=1482708176&spuId=349577140"
+                    },
+                    {
+                        "title": "Garasi Jo Han",
+                        "url": "https://shopee.co.id/Box-Subwoofer-ported-12-inch-i.220255900.11556437585"
+                    }
+                ]
+            }
+        },
+        "transactions": []
+    }
+}
