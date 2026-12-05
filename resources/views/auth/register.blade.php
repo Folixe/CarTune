@@ -362,6 +362,7 @@
         {{-- Right Column: Registration Form --}}
         <main class="reg-right">
             <div class="reg-form-container">
+                @include('partials.auth-back-button')
                 <h1 class="reg-heading">Create your account</h1>
                 <p class="reg-subheading">Isi beberapa informasi dan akun Anda siap digunakan.</p>
 
