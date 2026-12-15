@@ -33,14 +33,14 @@ class WorkshopTest extends TestCase
     {
         $category = Category::create([
             'name' => 'Audio Parts',
-            'slug' => 'audio-parts-' . uniqid(),
+            'slug' => 'audio-parts-'.uniqid(),
             'is_active' => true,
         ]);
 
         return Product::create([
             'category_id' => $category->id,
             'name' => 'Car Speaker Pro',
-            'slug' => 'car-speaker-pro-' . uniqid(),
+            'slug' => 'car-speaker-pro-'.uniqid(),
             'price' => $price,
             'stock' => $stock,
             'is_active' => true,
@@ -56,7 +56,7 @@ class WorkshopTest extends TestCase
     ): Service {
         return Service::create([
             'name' => $name,
-            'slug' => 'service-' . uniqid(),
+            'slug' => 'service-'.uniqid(),
             'description' => 'Jasa audio mobil profesional CarTune SCA',
             'price' => $price,
             'pricing_type' => 'fixed',
@@ -267,16 +267,16 @@ class WorkshopTest extends TestCase
         $response->assertDontSee('Belum Ada Pekerjaan Workshop');
 
         // Multi-day: all 3 active dates must appear
-        $response->assertSee($startDate->format('d M'));
-        $response->assertSee($middleDate->format('d M'));
-        $response->assertSee($endDate->format('d M'));
+        $response->assertSee($startDate->translatedFormat('d M Y'));
+        $response->assertSee($middleDate->translatedFormat('d M Y'));
+        $response->assertSee($endDate->translatedFormat('d M Y'));
 
         $response->assertSee('Hari ke-1 dari 3 hari');
         $response->assertSee('Hari ke-2 dari 3 hari');
         $response->assertSee('Hari ke-3 dari 3 hari');
 
         // Date without active jobs must NOT appear as a card
-        $response->assertDontSee($outsideDate->format('d M'));
+        $response->assertDontSee($outsideDate->translatedFormat('d M Y'));
     }
 
     public function test_admin_workshop_slots_excludes_cancelled_and_completed_jobs(): void
@@ -350,11 +350,11 @@ class WorkshopTest extends TestCase
         ]);
 
         $customer = $this->customer();
-        $product = $this->createProduct(stock: 10, price: 1000000.0);
+        $service = $this->createService(price: 1000000.0);
 
-        // Customer adds product to cart (browsing & cart still work!)
-        $this->actingAs($customer)->post(route('cart.add-product'), [
-            'product_id' => $product->id,
+        // Customer adds a service to the cart (browsing & cart still work!)
+        $this->actingAs($customer)->post(route('cart.add-service'), [
+            'service_id' => $service->id,
             'quantity' => 1,
         ])->assertRedirect();
 
@@ -385,17 +385,31 @@ class WorkshopTest extends TestCase
         $this->assertEquals(1, $cart->items()->count());
     }
 
-    public function test_product_only_checkout_succeeds_when_shop_is_open(): void
+    public function test_product_only_checkout_does_not_create_an_order(): void
     {
         $customer = $this->customer();
-        $product = $this->createProduct(stock: 10, price: 1500000.0);
+        $product = $this->createProduct();
 
         $this->actingAs($customer)->post(route('cart.add-product'), [
-            'product_id' => $product->id,
+            'product_id' => $product->id, 'quantity' => 1,
+        ])->assertRedirect(route('services.index'))->assertSessionHas('error');
+        $this->post(route('checkout.store'), ['payment_method' => 'cash'])
+            ->assertRedirect(route('cart.index'))->assertSessionHas('error');
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_service_checkout_creates_booking_when_shop_is_open(): void
+    {
+        $customer = $this->customer();
+        $service = $this->createService(price: 1500000.0);
+
+        $this->actingAs($customer)->post(route('cart.add-service'), [
+            'service_id' => $service->id,
             'quantity' => 1,
         ]);
 
         $response = $this->actingAs($customer)->post(route('checkout.store'), [
+            'booking_start_date' => now()->addDay()->toDateString(),
             'shipping_name' => 'Ahmad Dani',
             'shipping_phone' => '081987654321',
             'shipping_address' => 'Jl. HR Bunyamin No. 5',
@@ -406,7 +420,7 @@ class WorkshopTest extends TestCase
         $order = Order::first();
         $this->assertNotNull($order);
         $this->assertEquals('cash', $order->payment->payment_method);
-        $this->assertNull($order->workshopBooking);
+        $this->assertSame($service->id, $order->workshopBooking->service_id);
         $response->assertRedirect(route('payment.show', $order));
 
         // Cart is cleared

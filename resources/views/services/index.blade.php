@@ -477,6 +477,254 @@
     .srv-pagination {
         margin-top: 2rem;
     }
+
+    /* Filter Pills & Custom CTA Banner */
+    .srv-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+        margin-top: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+    .srv-toolbar .srv-search-form {
+        margin: 0;
+        flex: 1 1 320px;
+    }
+    .srv-filter-tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        background-color: #ECECE3;
+        padding: 0.3rem;
+        border-radius: 10px;
+    }
+    .srv-filter-tab {
+        border: none;
+        background: transparent;
+        color: #5E5E57;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 0.45rem 0.9rem;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .srv-filter-tab:hover {
+        color: #141414;
+    }
+    .srv-filter-tab.active {
+        background-color: #141414;
+        color: #D2FF28;
+    }
+
+    /* Interactive Customizer Studio */
+    .srv-studio {
+        margin-top: 2.5rem;
+        background-color: #0F100D;
+        border-radius: 20px;
+        padding: 1.65rem 1.35rem;
+        color: #FFFFFF;
+        border: 1px solid rgba(210, 255, 40, 0.16);
+    }
+    @media (min-width: 768px) {
+        .srv-studio {
+            padding: 2rem 2.15rem;
+        }
+    }
+    .srv-studio-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .srv-studio-eyebrow {
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #D2FF28;
+    }
+    .srv-studio-title {
+        margin-top: 0.3rem;
+        font-size: clamp(1.25rem, 2vw, 1.65rem);
+        font-weight: 800;
+        color: #FFFFFF;
+        letter-spacing: -0.02em;
+    }
+    .srv-studio-sub {
+        margin-top: 0.3rem;
+        font-size: 11.5px;
+        color: #A8A89E;
+        max-width: 640px;
+        line-height: 1.5;
+    }
+    .srv-preset-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-top: 1rem;
+    }
+    .srv-preset-btn {
+        background-color: #1B1D16;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #E5E5DC;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 0.42rem 0.85rem;
+        border-radius: 9999px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .srv-preset-btn:hover,
+    .srv-preset-btn.active {
+        background-color: rgba(210, 255, 40, 0.15);
+        border-color: #D2FF28;
+        color: #D2FF28;
+    }
+    .srv-studio-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+        margin-top: 1.35rem;
+        align-items: start;
+    }
+    @media (min-width: 1024px) {
+        .srv-studio-grid {
+            grid-template-columns: minmax(0, 1fr) 340px;
+        }
+    }
+    .srv-studio-group-label {
+        font-size: 9.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: #9FA395;
+        margin-bottom: 0.55rem;
+        display: block;
+    }
+    .srv-chip-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+    .srv-chip {
+        background-color: #191B15;
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        color: #D9D9D0;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 0.48rem 0.85rem;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .srv-chip:hover {
+        border-color: rgba(210, 255, 40, 0.5);
+        color: #FFFFFF;
+    }
+    .srv-chip.active {
+        background-color: #D2FF28;
+        border-color: #D2FF28;
+        color: #111111;
+        font-weight: 800;
+    }
+    .srv-stepper-card {
+        background-color: #171913;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 11px;
+        padding: 0.75rem 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+    .srv-stepper-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .srv-stepper-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background-color: #23261E;
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.12s ease;
+    }
+    .srv-stepper-btn:hover {
+        border-color: #D2FF28;
+        color: #D2FF28;
+    }
+    .srv-stepper-val {
+        min-width: 26px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 800;
+        color: #D2FF28;
+    }
+    .srv-studio-summary {
+        background-color: #171913;
+        border: 1px solid rgba(210, 255, 40, 0.25);
+        border-radius: 15px;
+        padding: 1.35rem;
+        position: sticky;
+        top: 5rem;
+    }
+    .srv-summary-price {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #D2FF28;
+        margin-top: 0.25rem;
+        line-height: 1.2;
+    }
+    .srv-summary-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.85rem;
+    }
+    .srv-summary-tag {
+        background-color: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        color: #D4D4CA;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 0.22rem 0.55rem;
+        border-radius: 9999px;
+    }
+    .srv-studio-cta {
+        margin-top: 1.15rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        background-color: #D2FF28;
+        color: #111111;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 0.78rem 1.25rem;
+        border-radius: 9px;
+        text-decoration: none;
+        transition: background-color 0.15s ease;
+    }
+    .srv-studio-cta:hover {
+        background-color: #c4f018;
+    }
 </style>
 
 <div class="srv-page-wrapper">
@@ -564,32 +812,45 @@
         @endif
 
         {{-- Page Header --}}
-        <div>
-            <div class="srv-eyebrow">LAYANAN BENGKEL SCA AUDIO</div>
-            <h1 class="srv-heading">Pilih Layanan Sesuai Kebutuhan</h1>
-            <p class="srv-subtitle">
-                @guest
-                    Lihat pilihan jasa audio mobil. Untuk menambahkan layanan ke keranjang atau mengajukan custom request, silakan masuk terlebih dahulu.
-                @else
-                    Lihat pilihan jasa audio mobil. Pilih layanan untuk ditambahkan ke keranjang atau ajukan custom request sesuai kebutuhan Anda.
-                @endguest
-            </p>
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:1rem;">
+            <div>
+                <div class="srv-eyebrow">LAYANAN BENGKEL SCA AUDIO</div>
+                <h1 class="srv-heading">Pilih Layanan Sesuai Kebutuhan</h1>
+                <p class="srv-subtitle">
+                    @guest
+                        Lihat pilihan jasa audio mobil atau simulasikan paket custom Anda. Masuk terlebih dahulu untuk memasukkan layanan ke keranjang atau mengirim pengajuan custom.
+                    @else
+                        Pilih jasa standar untuk ditambahkan ke keranjang, atau susun paket audio dan interior sesuai kebutuhan Anda.
+                    @endguest
+                </p>
+            </div>
+            <a href="#customizer-studio" class="srv-btn-lime-nav" style="flex-shrink:0;">
+                Rancang Paket Custom
+            </a>
         </div>
 
-        {{-- Search Form --}}
-        <form method="GET" action="{{ route('services.index') }}" class="srv-search-form">
-            <input
-                id="service-search"
-                name="search"
-                value="{{ request('search') }}"
-                placeholder="Cari jasa atau layanan..."
-                class="srv-search-input"
-            >
-            <button type="submit" class="srv-search-btn">Cari</button>
-            @if (request()->filled('search'))
-                <a href="{{ route('services.index') }}" class="srv-search-reset">Reset</a>
-            @endif
-        </form>
+        {{-- Search & Interactive Filter Toolbar --}}
+        <div class="srv-toolbar">
+            <form method="GET" action="{{ route('services.index') }}" class="srv-search-form">
+                <input
+                    id="service-search"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Cari jasa atau layanan..."
+                    class="srv-search-input"
+                >
+                <button type="submit" class="srv-search-btn">Cari</button>
+                @if (request()->filled('search'))
+                    <a href="{{ route('services.index') }}" class="srv-search-reset">Reset</a>
+                @endif
+            </form>
+
+            <div class="srv-filter-tabs" role="tablist" aria-label="Filter tipe layanan">
+                <button type="button" class="srv-filter-tab active" data-filter="all">Semua Layanan</button>
+                <button type="button" class="srv-filter-tab" data-filter="fixed">Jasa Standar</button>
+                <button type="button" class="srv-filter-tab" data-filter="custom">Layanan Custom</button>
+            </div>
+        </div>
 
         {{-- Services Grid --}}
         @if ($services->isEmpty())
@@ -615,7 +876,7 @@
                         $imageUrl = $service->imageUrl();
                         $isDarkCardVisual = ($visualVariant === 3) && ! $imageUrl;
                     @endphp
-                    <div class="srv-card">
+                    <div class="srv-card" data-pricing-type="{{ $service->isFixedPrice() && $service->price !== null ? 'fixed' : 'custom' }}">
                         <div>
                             <a href="{{ route('services.show', $service) }}" class="srv-card-visual {{ $isDarkCardVisual ? 'dark-charcoal' : 'light-sage' }}">
                                 @if ($imageUrl)
@@ -706,6 +967,443 @@
                 {{ $services->links() }}
             </div>
         @endif
+
+        {{-- INTERACTIVE CUSTOMIZER STUDIO --}}
+        <section id="customizer-studio" class="srv-studio" aria-labelledby="studio-heading">
+            <div class="srv-studio-head">
+                <div>
+                    <div class="srv-studio-eyebrow">STUDIO KUSTOMISASI</div>
+                    <h2 id="studio-heading" class="srv-studio-title">Rancang Paket Custom Audio &amp; Interior Anda</h2>
+                    <p class="srv-studio-sub">
+                        Pilih kategori custom, paket cepat, atau atur komponen secara bebas untuk melihat estimasi biaya.
+                    </p>
+                </div>
+            </div>
+
+            {{-- Quick Presets --}}
+            <div class="srv-preset-row" aria-label="Paket cepat custom">
+                <span style="font-size:10px; font-weight:800; color:#8E9384; align-self:center; margin-right:4px; text-transform:uppercase; letter-spacing:0.06em;">Preset Cepat:</span>
+                <button type="button" class="srv-preset-btn" data-preset="sq_daily">🎵 SQ Harian Nyaman</button>
+                <button type="button" class="srv-preset-btn" data-preset="sql_bass">🔊 SQL Bass Bertenaga</button>
+                <button type="button" class="srv-preset-btn" data-preset="silent_cabin">🔇 Kabin Senyap Maksimal</button>
+                <button type="button" class="srv-preset-btn" data-preset="smart_cabin">📷 Smart Cabin &amp; Kamera 360</button>
+                <button type="button" class="srv-preset-btn" data-preset="box_custom">📦 Boks Subwoofer Custom</button>
+            </div>
+
+            <div class="srv-studio-grid">
+                {{-- Left Controls --}}
+                <div style="display:flex; flex-direction:column; gap:1.25rem;">
+                    {{-- 1. Kategori Custom --}}
+                    <div>
+                        <span class="srv-studio-group-label">1. Pilih Kategori Custom</span>
+                        <div class="srv-chip-grid" id="st-type-group">
+                            @foreach ([
+                                'custom_audio' => 'Custom Audio',
+                                'upgrade_audio' => 'Upgrade Audio',
+                                'boks_subwoofer' => 'Boks Subwoofer',
+                                'custom_interior' => 'Custom Interior',
+                                'soundproofing' => 'Soundproofing / Peredam',
+                                'instalasi_perangkat' => 'Instalasi Perangkat',
+                                'tuning_dsp' => 'Tuning DSP & RTA',
+                                'aksesori_kamera' => 'Kamera 360 & Ambient',
+                            ] as $val => $label)
+                                <button type="button" class="srv-chip {{ $val === 'custom_audio' ? 'active' : '' }}" data-st-type="{{ $val }}">{{ $label }}</button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    {{-- Panel: Non-Box Installation Customizer --}}
+                    <div id="st-install-panel" style="display:flex; flex-direction:column; gap:1.2rem;">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {{-- Kepemilikan Perangkat --}}
+                            <div>
+                                <span class="srv-studio-group-label">2. Sumber Perangkat</span>
+                                <div class="srv-chip-grid" id="st-own-group">
+                                    <button type="button" class="srv-chip active" data-st-own="0">Beli / Rekomendasi Bengkel</button>
+                                    <button type="button" class="srv-chip" data-st-own="1">Bawa Perangkat Sendiri</button>
+                                </div>
+                            </div>
+
+                            {{-- Tier Perangkat --}}
+                            <div id="st-tier-wrap">
+                                <span class="srv-studio-group-label">3. Kelas / Tier Perangkat</span>
+                                <div class="srv-chip-grid" id="st-tier-group">
+                                    <button type="button" class="srv-chip" data-st-tier="entry">Entry / Ekonomis</button>
+                                    <button type="button" class="srv-chip active" data-st-tier="mid">Menengah (Mid)</button>
+                                    <button type="button" class="srv-chip" data-st-tier="high">Premium / Kompetisi</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Karakter Suara --}}
+                        <div>
+                            <span class="srv-studio-group-label">4. Karakter Suara yang Diinginkan</span>
+                            <div class="srv-chip-grid" id="st-char-group">
+                                @foreach (\App\Services\CustomInstallationEstimator::SOUND_CHARACTERS as $val => $label)
+                                    <button type="button" class="srv-chip {{ $val === 'balanced' ? 'active' : '' }}" data-st-char="{{ $val }}">{{ $label }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        {{-- Stepper Speaker & Subwoofer --}}
+                        <div>
+                            <span class="srv-studio-group-label">5. Jumlah Speaker &amp; Subwoofer</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="srv-stepper-card">
+                                    <div>
+                                        <div style="font-size:12px; font-weight:700; color:#FFFFFF;">Speaker Pintu / Pilar</div>
+                                        <div style="font-size:10px; color:#8E9384;">0 – 4 pasang (Rp250rb/pasang jasa)</div>
+                                    </div>
+                                    <div class="srv-stepper-controls">
+                                        <button type="button" class="srv-stepper-btn" data-step="speaker" data-delta="-1">−</button>
+                                        <span class="srv-stepper-val" id="st-speaker-val">1</span>
+                                        <button type="button" class="srv-stepper-btn" data-step="speaker" data-delta="1">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="srv-stepper-card">
+                                    <div>
+                                        <div style="font-size:12px; font-weight:700; color:#FFFFFF;">Unit Subwoofer</div>
+                                        <div style="font-size:10px; color:#8E9384;">0 – 2 unit subwoofer</div>
+                                    </div>
+                                    <div class="srv-stepper-controls">
+                                        <button type="button" class="srv-stepper-btn" data-step="sub" data-delta="-1">−</button>
+                                        <span class="srv-stepper-val" id="st-sub-val">0</span>
+                                        <button type="button" class="srv-stepper-btn" data-step="sub" data-delta="1">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Perangkat & Aksesori Tambahan --}}
+                        <div>
+                            <span class="srv-studio-group-label">6. Perangkat Elektronik &amp; Aksesori Tambahan</span>
+                            <div class="srv-chip-grid" id="st-addons-group">
+                                <button type="button" class="srv-chip" data-st-addon="amp">Power Amplifier</button>
+                                <button type="button" class="srv-chip" data-st-addon="hu">Head Unit Android / CarPlay</button>
+                                <button type="button" class="srv-chip" data-st-addon="dsp">Processor DSP + Tuning RTA</button>
+                                <button type="button" class="srv-chip" data-st-addon="threeway">Upgrade Speaker 3-Way Aktif</button>
+                                <button type="button" class="srv-chip" data-st-addon="cam360">Kamera 360° Bird-View</button>
+                                <button type="button" class="srv-chip" data-st-addon="dashcam">Dashcam Depan &amp; Belakang</button>
+                                <button type="button" class="srv-chip" data-st-addon="ambient">Ambient Light RGB Kabin</button>
+                            </div>
+                        </div>
+
+                        {{-- Peredam Kabin --}}
+                        <div>
+                            <span class="srv-studio-group-label">7. Cakupan Peredam Kabin (Soundproofing)</span>
+                            <div class="srv-chip-grid" id="st-damping-group">
+                                @foreach (\App\Services\CustomInstallationEstimator::DAMPING_SCOPES as $val => $label)
+                                    <button type="button" class="srv-chip {{ $val === 'none' ? 'active' : '' }}" data-st-damping="{{ $val }}">{{ $label }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        {{-- Desain Interior Custom --}}
+                        <div>
+                            <span class="srv-studio-group-label">8. Fabrikasi &amp; Desain Interior Custom</span>
+                            <div class="srv-chip-grid" id="st-interior-group">
+                                @foreach (\App\Services\CustomInstallationEstimator::INTERIOR_DESIGNS as $val => $label)
+                                    <button type="button" class="srv-chip {{ $val === 'none' ? 'active' : '' }}" data-st-interior="{{ $val }}">{{ $label }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Panel: Box Subwoofer Customizer --}}
+                    <div id="st-box-panel" hidden style="display:flex; flex-direction:column; gap:1.15rem;">
+                        <div>
+                            <span class="srv-studio-group-label">2. Diameter Subwoofer</span>
+                            <div class="srv-chip-grid" id="st-box-size-group">
+                                @foreach ([8, 10, 12, 15, 18] as $sz)
+                                    <button type="button" class="srv-chip {{ $sz === 12 ? 'active' : '' }}" data-st-box-size="{{ $sz }}">{{ $sz }} Inci</button>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div>
+                            <span class="srv-studio-group-label">3. Desain Akustik Boks</span>
+                            <div class="srv-chip-grid" id="st-box-design-group">
+                                @foreach (\App\Services\BoxPriceEstimator::DESIGNS as $val => $label)
+                                    <button type="button" class="srv-chip {{ $val === 'ported' ? 'active' : '' }}" data-st-box-design="{{ $val }}">{{ $label }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div>
+                            <span class="srv-studio-group-label">4. Finishing Boks</span>
+                            <div class="srv-chip-grid" id="st-box-finish-group">
+                                @foreach (\App\Services\BoxPriceEstimator::FINISHES as $val => $label)
+                                    <button type="button" class="srv-chip {{ $val === 'karpet' ? 'active' : '' }}" data-st-box-finish="{{ $val }}">{{ $label }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Right Live Summary --}}
+                <aside class="srv-studio-summary">
+                    <div style="font-size:9.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#D2FF28;">
+                        ESTIMASI REAL-TIME
+                    </div>
+                    <div class="srv-summary-price" id="st-summary-price">Rp1.100.000 – Rp1.787.500</div>
+                    <div style="font-size:11px; color:#A8A89E; margin-top:0.35rem;">
+                        Admin akan memberikan estimasi hari kerja setelah meninjau volume pekerjaan dan antrean bengkel.
+                    </div>
+
+                    <div class="srv-summary-tags" id="st-summary-tags"></div>
+
+                    <p style="font-size:10px; color:#8E9384; line-height:1.5; margin-top:0.9rem;">
+                        Angka di atas adalah simulasi acuan awal. Klik tombol di bawah untuk melanjutkan ke form pengajuan dengan semua pilihan di atas sudah terisi otomatis.
+                    </p>
+
+                    <a href="{{ route('custom-request.create') }}" id="st-submit-link" class="srv-studio-cta">
+                        Ajukan Custom Ini Sekarang →
+                    </a>
+                </aside>
+            </div>
+        </section>
     </div>
 </div>
+
+<script>
+(() => {
+    // 1. Filter Tabs on Service Cards
+    const filterTabs = document.querySelectorAll('.srv-filter-tab');
+    const cards = document.querySelectorAll('.srv-card[data-pricing-type]');
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            filterTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const filter = tab.dataset.filter;
+            cards.forEach(card => {
+                if (filter === 'all' || card.dataset.pricingType === filter) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // 2. Interactive Customizer Studio
+    const studio = document.getElementById('customizer-studio');
+    if (!studio) return;
+
+    const state = {
+        type: 'custom_audio',
+        own: '0',
+        tier: 'mid',
+        char: 'balanced',
+        speaker: 1,
+        sub: 0,
+        addons: { amp: false, hu: false, dsp: false, threeway: false, cam360: false, dashcam: false, ambient: false },
+        damping: 'none',
+        interior: 'none',
+        boxSize: 12,
+        boxDesign: 'ported',
+        boxFinish: 'karpet',
+    };
+
+    const tierPrices = {
+        entry: { speaker: [450000, 650000], sub: [850000, 1250000], amp: [1200000, 1700000], hu: [1500000, 2200000], dsp: [1800000, 2500000], threeway: [450000, 750000], cam360: [1200000, 1650000], dashcam: [650000, 950000], ambient: [450000, 700000] },
+        mid:   { speaker: [850000, 1250000], sub: [1650000, 1950000], amp: [2100000, 2450000], hu: [2750000, 3400000], dsp: [3200000, 3800000], threeway: [850000, 1300000], cam360: [1850000, 2550000], dashcam: [1050000, 1550000], ambient: [700000, 1050000] },
+        high:  { speaker: [1500000, 2500000], sub: [2200000, 3500000], amp: [2800000, 4500000], hu: [4000000, 6500000], dsp: [4500000, 7000000], threeway: [1400000, 2200000], cam360: [2800000, 4200000], dashcam: [1600000, 2600000], ambient: [1100000, 1750000] },
+    };
+
+    const dampingMap = {
+        none: [0, 0, 0, 0],
+        '2_doors': [450000, 550000, 180000, 260000],
+        '4_doors': [700000, 850000, 350000, 480000],
+        hood_firewall: [400000, 600000, 250000, 400000],
+        floor_roof: [950000, 1300000, 600000, 880000],
+        full_cabin: [900000, 1150000, 525000, 750000],
+        ultra_full: [1650000, 2200000, 1100000, 1550000],
+    };
+
+    const interiorMap = {
+        none: [0, 0, ''],
+        pilar_tweeter: [500000, 900000, 'Pilar Tweeter 2-Way'],
+        pilar_3way: [850000, 1450000, 'Pilar 3-Way'],
+        door_pod: [750000, 1350000, 'Custom Door Pod'],
+        underseat_rack: [450000, 800000, 'Rak Amp/DSP Kolong'],
+        console_box: [900000, 1600000, 'Center Console Box'],
+        cosmetic_trunk: [1500000, 3000000, 'Kosmetik Bagasi LED'],
+    };
+
+    const fmt = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+
+    function syncUI() {
+        const isBox = state.type === 'boks_subwoofer';
+        document.getElementById('st-install-panel').style.display = isBox ? 'none' : 'flex';
+        document.getElementById('st-box-panel').hidden = !isBox;
+        document.getElementById('st-box-panel').style.display = isBox ? 'flex' : 'none';
+        document.getElementById('st-tier-wrap').style.display = state.own === '1' ? 'none' : '';
+
+        document.querySelectorAll('[data-st-type]').forEach(b => b.classList.toggle('active', b.dataset.stType === state.type));
+        document.querySelectorAll('[data-st-own]').forEach(b => b.classList.toggle('active', b.dataset.stOwn === state.own));
+        document.querySelectorAll('[data-st-tier]').forEach(b => b.classList.toggle('active', b.dataset.stTier === state.tier));
+        document.querySelectorAll('[data-st-char]').forEach(b => b.classList.toggle('active', b.dataset.stChar === state.char));
+        document.querySelectorAll('[data-st-damping]').forEach(b => b.classList.toggle('active', b.dataset.stDamping === state.damping));
+        document.querySelectorAll('[data-st-interior]').forEach(b => b.classList.toggle('active', b.dataset.stInterior === state.interior));
+        document.querySelectorAll('[data-st-addon]').forEach(b => b.classList.toggle('active', !!state.addons[b.dataset.stAddon]));
+        document.querySelectorAll('[data-st-box-size]').forEach(b => b.classList.toggle('active', Number(b.dataset.stBoxSize) === state.boxSize));
+        document.querySelectorAll('[data-st-box-design]').forEach(b => b.classList.toggle('active', b.dataset.stBoxDesign === state.boxDesign));
+        document.querySelectorAll('[data-st-box-finish]').forEach(b => b.classList.toggle('active', b.dataset.stBoxFinish === state.boxFinish));
+
+        document.getElementById('st-speaker-val').textContent = state.speaker;
+        document.getElementById('st-sub-val').textContent = state.sub;
+
+        let low = 0, high = 0;
+        const tags = [];
+
+        if (isBox) {
+            const baseByDesign = { bebas: [500000, 1200000], sealed: [500000, 950000], ported: [650000, 1450000], bandpass: [950000, 1950000], stealth: [1100000, 2200000], underseat: [700000, 1300000] };
+            const finishAdd = { bebas: [0, 150000], karpet: [100000, 250000], vinil: [200000, 400000], akrilik_led: [350000, 650000], cat_duco: [400000, 750000], polos: [0, 0] };
+            const sizeMul = state.boxSize >= 15 ? 1.25 : (state.boxSize <= 8 ? 0.85 : 1);
+            const [dL, dH] = baseByDesign[state.boxDesign] || [500000, 1200000];
+            const [fL, fH] = finishAdd[state.boxFinish] || [0, 0];
+            low = Math.round((dL * sizeMul + fL) / 1000) * 1000;
+            high = Math.round((dH * sizeMul + fH) / 1000) * 1000;
+
+            tags.push(`Sub ${state.boxSize}"`, `Desain: ${state.boxDesign}`, `Finishing: ${state.boxFinish}`);
+        } else {
+            const tp = tierPrices[state.tier];
+            const own = state.own === '1';
+            if (state.speaker > 0) {
+                low += 250000 * state.speaker;
+                high += Math.round(250000 * state.speaker * 1.15);
+                if (!own) { low += tp.speaker[0] * state.speaker; high += tp.speaker[1] * state.speaker; }
+
+                tags.push(`${state.speaker} Pasang Speaker`);
+            }
+            if (state.sub > 0 && state.addons.amp) {
+                const extra = (state.sub - 1) * 150000;
+                low += 450000 + extra; high += 550000 + extra;
+
+                if (!own) { low += tp.sub[0] * state.sub + tp.amp[0]; high += tp.sub[1] * state.sub + tp.amp[1]; }
+                tags.push(`${state.sub} Sub + Amplifier`);
+            } else if (state.sub > 0) {
+                low += 250000 * state.sub; high += 325000 * state.sub;
+
+                if (!own) { low += tp.sub[0] * state.sub; high += tp.sub[1] * state.sub; }
+                tags.push(`${state.sub} Unit Subwoofer`);
+            } else if (state.addons.amp) {
+                low += 250000; high += 350000;
+                if (!own) { low += tp.amp[0]; high += tp.amp[1]; }
+                tags.push('Power Amplifier');
+            }
+            if (state.addons.hu) {
+                low += 200000; high += 300000;
+                if (!own) { low += tp.hu[0]; high += tp.hu[1]; }
+                tags.push('Head Unit');
+            }
+            if (state.addons.dsp) {
+                low += 750000; high += 950000;
+                if (!own) { low += tp.dsp[0]; high += tp.dsp[1]; }
+                tags.push('DSP + Tuning RTA');
+            }
+            if (state.addons.threeway) {
+                low += 350000; high += 550000;
+                if (!own) { low += tp.threeway[0]; high += tp.threeway[1]; }
+                tags.push('Speaker 3-Way');
+            }
+            if (state.addons.cam360) {
+                low += 450000; high += 700000;
+                if (!own) { low += tp.cam360[0]; high += tp.cam360[1]; }
+                tags.push('Kamera 360°');
+            }
+            if (state.addons.dashcam) {
+                low += 175000; high += 275000;
+                if (!own) { low += tp.dashcam[0]; high += tp.dashcam[1]; }
+                tags.push('Dashcam');
+            }
+            if (state.addons.ambient) {
+                low += 300000; high += 500000;
+                if (!own) { low += tp.ambient[0]; high += tp.ambient[1]; }
+                tags.push('Ambient Light');
+            }
+            if (state.damping !== 'none') {
+                const [lL, lH, mL, mH] = dampingMap[state.damping];
+                low += lL; high += lH;
+                if (!own) { low += mL; high += mH; }
+                tags.push('Peredam');
+            }
+            if (state.interior !== 'none') {
+                const [iL, iH, iLabel] = interiorMap[state.interior];
+                low += iL; high += iH;
+                tags.push(iLabel);
+            }
+            if (state.speaker > 0 || state.sub > 0 || state.addons.amp || state.addons.dsp) {
+                low += 150000; high += 450000;
+            }
+            if (tags.length === 0) tags.push('Pilih komponen di sebelah kiri');
+        }
+
+        document.getElementById('st-summary-price').textContent = low > 0 ? `${fmt(low)} – ${fmt(high)}` : 'Konsultasi Teknisi';
+
+        const tagWrap = document.getElementById('st-summary-tags');
+        tagWrap.innerHTML = tags.map(t => `<span class="srv-summary-tag">${t}</span>`).join('');
+
+        // Build query link to /custom-request
+        const base = @json(route('custom-request.create'));
+        const params = new URLSearchParams({ jenis: state.type });
+        if (isBox) {
+            params.set('box_size', state.boxSize);
+            params.set('box_design', state.boxDesign);
+            params.set('box_finish', state.boxFinish);
+        } else {
+            params.set('own', state.own);
+            params.set('tier', state.tier);
+            params.set('char', state.char);
+            params.set('speaker', state.speaker);
+            params.set('sub', state.sub);
+            params.set('damping', state.damping);
+            params.set('interior', state.interior);
+            Object.entries(state.addons).forEach(([k, v]) => { if (v) params.set(k, '1'); });
+        }
+        document.getElementById('st-submit-link').href = `${base}?${params.toString()}`;
+    }
+
+    studio.addEventListener('click', e => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.stType) state.type = btn.dataset.stType;
+        if (btn.dataset.stOwn !== undefined) state.own = btn.dataset.stOwn;
+        if (btn.dataset.stTier) state.tier = btn.dataset.stTier;
+        if (btn.dataset.stChar) state.char = btn.dataset.stChar;
+        if (btn.dataset.stDamping) state.damping = btn.dataset.stDamping;
+        if (btn.dataset.stInterior) state.interior = btn.dataset.stInterior;
+        if (btn.dataset.stAddon) state.addons[btn.dataset.stAddon] = !state.addons[btn.dataset.stAddon];
+        if (btn.dataset.stBoxSize) state.boxSize = Number(btn.dataset.stBoxSize);
+        if (btn.dataset.stBoxDesign) state.boxDesign = btn.dataset.stBoxDesign;
+        if (btn.dataset.stBoxFinish) state.boxFinish = btn.dataset.stBoxFinish;
+        if (btn.dataset.step) {
+            const delta = Number(btn.dataset.delta);
+            if (btn.dataset.step === 'speaker') state.speaker = Math.max(0, Math.min(4, state.speaker + delta));
+            if (btn.dataset.step === 'sub') state.sub = Math.max(0, Math.min(2, state.sub + delta));
+        }
+        if (btn.dataset.preset) {
+            document.querySelectorAll('.srv-preset-btn').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            Object.assign(state.addons, { amp: false, hu: false, dsp: false, threeway: false, cam360: false, dashcam: false, ambient: false });
+            if (btn.dataset.preset === 'sq_daily') {
+                Object.assign(state, { type: 'custom_audio', own: '0', tier: 'mid', char: 'sq', speaker: 1, sub: 0, damping: '2_doors', interior: 'pilar_tweeter' });
+                state.addons.dsp = true;
+            } else if (btn.dataset.preset === 'sql_bass') {
+                Object.assign(state, { type: 'upgrade_audio', own: '0', tier: 'mid', char: 'sql', speaker: 2, sub: 1, damping: '4_doors', interior: 'none' });
+                state.addons.amp = true;
+            } else if (btn.dataset.preset === 'silent_cabin') {
+                Object.assign(state, { type: 'soundproofing', own: '0', tier: 'mid', char: 'balanced', speaker: 0, sub: 0, damping: 'full_cabin', interior: 'none' });
+            } else if (btn.dataset.preset === 'smart_cabin') {
+                Object.assign(state, { type: 'aksesori_kamera', own: '0', tier: 'mid', char: 'balanced', speaker: 0, sub: 0, damping: 'none', interior: 'none' });
+                state.addons.hu = true; state.addons.cam360 = true; state.addons.dashcam = true; state.addons.ambient = true;
+            } else if (btn.dataset.preset === 'box_custom') {
+                Object.assign(state, { type: 'boks_subwoofer', boxSize: 12, boxDesign: 'ported', boxFinish: 'akrilik_led' });
+            }
+        }
+        syncUI();
+    });
+
+    syncUI();
+})();
+</script>
 @endsection

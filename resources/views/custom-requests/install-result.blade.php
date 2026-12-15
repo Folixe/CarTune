@@ -2,12 +2,6 @@
     $rupiah = fn ($value) => 'Rp'.number_format($value, 0, ',', '.');
     $range = fn ($low, $high) => $low === $high ? $rupiah($low) : $rupiah($low).' – '.$rupiah($high);
     $spec = $estimate['spec'] ?? [];
-    $duration = (int) ($estimate['duration_minutes'] ?? 0);
-    $hours = intdiv($duration, 60);
-    $mins = $duration % 60;
-    $durationText = $hours > 0
-        ? ($mins > 0 ? "{$hours} jam {$mins} menit" : "{$hours} jam")
-        : "{$mins} menit";
 @endphp
 <div style="background:#f3f5ec;color:#192516;border:1px solid #dce3cd;border-radius:12px;padding:16px;line-height:1.55">
     <strong>{{ ($estimate['kind'] ?? '') === 'tariff' ? 'Rekomendasi estimasi biaya custom' : 'Perlu tinjauan teknisi' }}</strong>
@@ -16,10 +10,12 @@
         <div style="font-size:1.25rem;font-weight:750;margin-top:4px">{{ $range($estimate['low'], $estimate['high']) }}</div>
     @endif
 
-    @if ($duration > 0)
+    @if ($spec)
         <p style="margin-top:4px;font-size:0.875rem">
-            Estimasi durasi pengerjaan: <strong>{{ $durationText }}</strong>
-            &middot; Perangkat: <strong>{{ !empty($spec['supplies_own']) ? 'Disediakan pelanggan' : 'Beli / rekomendasi bengkel' }}</strong>
+            Perangkat: <strong>{{ !empty($spec['supplies_own']) ? 'Disediakan pelanggan' : 'Beli / rekomendasi bengkel' }}</strong>
+            @if (!empty($spec['sound_character']) && isset(\App\Services\CustomInstallationEstimator::SOUND_CHARACTERS[$spec['sound_character']]))
+                &middot; Karakter: <strong>{{ \App\Services\CustomInstallationEstimator::SOUND_CHARACTERS[$spec['sound_character']] }}</strong>
+            @endif
         </p>
     @endif
 

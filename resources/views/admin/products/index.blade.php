@@ -17,7 +17,7 @@
 <div class="overflow-x-auto rounded-xl border border-white/10">
     <table class="w-full text-sm">
         <thead class="bg-zinc-900 text-left text-zinc-400">
-            <tr><th class="px-4 py-3">Produk</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3">Harga</th><th class="px-4 py-3">Stok</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Aksi</th></tr>
+            <tr><th class="px-4 py-3">Produk</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3">Bengkel</th><th class="px-4 py-3">Harga</th><th class="px-4 py-3">Stok</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Aksi</th></tr>
         </thead>
         <tbody class="divide-y divide-white/5">
         @forelse ($products as $product)
@@ -33,6 +33,7 @@
                     </div>
                 </td>
                 <td class="px-4 py-3 text-zinc-400">{{ $product->category->name ?? '—' }}</td>
+                <td class="px-4 py-3 text-zinc-400">{{ $product->workshop?->name ?? 'Belum ditentukan' }}</td>
                 <td class="px-4 py-3 whitespace-nowrap">Rp {{ number_format($product->price, 0, ',', '.') }}</td>
                 <td class="px-4 py-3 {{ $product->stock < 1 ? 'text-rose-400' : '' }}">{{ $product->stock }}</td>
                 <td class="px-4 py-3">
@@ -48,7 +49,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="6" class="px-4 py-10 text-center text-zinc-500">Belum ada produk.</td></tr>
+            <tr><td colspan="7" class="px-4 py-10 text-center text-zinc-500">Belum ada produk.</td></tr>
         @endforelse
         </tbody>
     </table>

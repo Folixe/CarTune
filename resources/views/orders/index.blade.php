@@ -2,31 +2,68 @@
 @section('title', 'Riwayat Pesanan — CarTune SCA')
 
 @section('content')
+<style>
+    #customer-main-content, main:has(.order-history) {
+        background: #F4F5ED;
+        color: #141414;
+    }
+    #customer-main-content > footer {
+        border-color: #DEE0D4;
+        color: #62645B;
+    }
+    .order-history { min-width: 0; color: #141414; }
+    .order-history .history-muted { color: #60635A; }
+    .order-history .history-empty {
+        background: white;
+        border: 1px solid #DFE1D6;
+        border-radius: 16px;
+        padding: clamp(3rem, 7vw, 6rem) 1.25rem;
+    }
+    .order-history .history-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #D2FF28;
+        color: #141414;
+        border-radius: 9px;
+        font-weight: 700;
+        padding: .72rem 1.2rem;
+    }
+    .order-history .history-action:hover { background: #C1EC20; }
+    .order-history a:focus-visible { outline: 2px solid #738C14; outline-offset: 3px; }
+    .order-history .history-panel { background: #141510; color: #F5F6F0; }
+    .order-history .history-thead { background: #20221B; color: #CDD0C2; }
+    .order-history .history-accent { color: #D2FF28; }
+    .order-history .history-chip { background: #2A301A; color: #DAF88A; border-color: #465329; }
+    .order-history .history-secondary { background: #ECEEE4; border-color: #D9DCCF; color: #33362B; }
+    .order-history .history-secondary:hover { background: #D2FF28; color: #141414; }
+</style>
+<div class="order-history">
 <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
         <h1 class="text-2xl sm:text-3xl font-bold">Riwayat Pesanan</h1>
-        <p class="mt-1 text-xs sm:text-sm text-zinc-400">Daftar transaksi pemesanan layanan audio mobil Anda.</p>
+        <p class="mt-1 text-xs sm:text-sm history-muted">Daftar transaksi pemesanan layanan audio mobil Anda.</p>
     </div>
-    <a href="{{ route('services.index') }}" class="w-full sm:w-auto text-center rounded-lg border border-white/10 px-4 py-2 text-xs sm:text-sm hover:bg-white/5 transition">
-        Pesan Layanan
-    </a>
+    @if ($orders->isNotEmpty())
+        <a href="{{ route('services.index') }}" class="history-action text-sm">Pesan Layanan</a>
+    @endif
 </div>
 
 @if ($orders->isEmpty())
-    <div class="rounded-2xl border border-dashed border-white/10 p-8 sm:p-12 text-center">
-        <p class="text-base sm:text-lg font-medium text-zinc-400">Belum ada riwayat pesanan.</p>
-        <p class="mt-1 text-xs sm:text-sm text-zinc-500">Seluruh pemesanan jasa yang Anda buat akan muncul di halaman ini.</p>
+    <div class="history-empty text-center">
+        <p class="text-base sm:text-lg font-bold">Belum ada riwayat pesanan.</p>
+        <p class="mt-1 text-xs sm:text-sm history-muted">Seluruh pemesanan jasa yang Anda buat akan muncul di halaman ini.</p>
         <div class="mt-6 flex justify-center gap-3">
-            <a href="{{ route('services.index') }}" class="rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400 transition">
+            <a href="{{ route('services.index') }}" class="history-action text-sm">
                 Pesan Layanan
             </a>
         </div>
     </div>
 @else
     {{-- Desktop / Tablet Table View --}}
-    <div class="hidden md:block overflow-x-auto rounded-xl border border-white/10 bg-zinc-900/60">
+    <div class="hidden md:block overflow-x-auto rounded-xl border border-white/10 history-panel">
         <table class="w-full text-left text-sm">
-            <thead class="border-b border-white/10 bg-zinc-900 text-xs uppercase text-zinc-400">
+            <thead class="border-b border-white/10 history-thead text-xs uppercase">
                 <tr>
                     <th class="px-4 py-3">No. Pesanan</th>
                     <th class="px-4 py-3">Tanggal</th>
@@ -42,16 +79,16 @@
                 @foreach ($orders as $order)
                     <tr class="hover:bg-white/[0.02]">
                         <td class="px-4 py-4 whitespace-nowrap">
-                            <div class="font-mono font-bold text-amber-400">{{ $order->order_number }}</div>
+                            <div class="font-mono font-bold history-accent">{{ $order->order_number }}</div>
                             @if ($order->queue_number)
                                 <div class="mt-1">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold font-mono history-chip border">
                                         Antrean #{{ $order->formatted_queue_number }}
                                     </span>
                                 </div>
                             @endif
                             <div class="mt-0.5 text-[11px] text-zinc-400 flex items-center gap-1">
-                                <span>📍 SCA Audio Purwokerto</span>
+                                <span>📍 {{ $order->workshop?->name ?? 'SCA Audio Purwokerto' }}</span>
                             </div>
                         </td>
                         <td class="px-4 py-4 text-xs text-zinc-400 whitespace-nowrap">
@@ -74,7 +111,7 @@
                                     Custom
                                 </span>
                             @elseif ($order->isHybrid())
-                                <span class="rounded bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-400">
+                                <span class="rounded history-chip px-2 py-0.5 text-xs font-semibold history-accent">
                                     Hybrid
                                 </span>
                             @elseif ($order->isProductOnly())
@@ -89,7 +126,7 @@
                         </td>
                         <td class="px-4 py-4 font-semibold whitespace-nowrap">
                             @if ($order->isCustom() && !$order->isPriceDetermined())
-                                <span class="text-amber-400 text-xs italic font-normal">Menunggu Penawaran</span>
+                                <span class="history-accent text-xs italic font-normal">Menunggu Penawaran</span>
                             @else
                                 Rp {{ number_format($order->total, 0, ',', '.') }}
                             @endif
@@ -103,6 +140,10 @@
                             @if ($order->payment)
                                 <span class="rounded-full px-2.5 py-0.5 text-xs font-medium border {{ $order->payment->status_badge_class }}">
                                     {{ $order->payment->status_label }}
+                                </span>
+                            @elseif ($order->isProductOrder())
+                                <span class="rounded-full bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-xs text-sky-300">
+                                    Bayar di Bengkel
                                 </span>
                             @elseif ($order->isCustom())
                                 <span class="rounded-full bg-zinc-800/80 border border-white/10 px-2.5 py-0.5 text-xs text-zinc-400">
@@ -120,7 +161,7 @@
                                     <span>📄</span> Unduh Nota &amp; Tiket
                                 </a>
                             @elseif ($order->isServiceOrder() && (!$order->payment || !$order->payment->isPaid()))
-                                <a href="{{ route('payment.show', $order) }}" class="rounded bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-400 hover:text-zinc-950 transition">
+                                <a href="{{ route('payment.show', $order) }}" class="rounded history-secondary border px-2.5 py-1 text-xs font-semibold  transition">
                                     Bayar Pesanan
                                 </a>
                             @endif
@@ -137,19 +178,19 @@
     {{-- Mobile Card List View --}}
     <div class="block md:hidden space-y-3.5">
         @foreach ($orders as $order)
-            <div class="rounded-xl border border-white/10 bg-zinc-900/60 p-4 space-y-3">
+            <div class="rounded-xl border border-white/10 history-panel p-4 space-y-3">
                 <div class="flex items-start justify-between gap-2 border-b border-white/5 pb-2.5">
                     <div>
-                        <span class="font-mono font-bold text-amber-400 text-sm block">
+                        <span class="font-mono font-bold history-accent text-sm block">
                             {{ $order->order_number }}
                         </span>
                         @if ($order->queue_number)
-                            <span class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                            <span class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold font-mono history-chip border">
                                 Antrean #{{ $order->formatted_queue_number }}
                             </span>
                         @endif
                         <span class="text-[11px] text-zinc-400 block mt-0.5">
-                            📍 SCA Audio Purwokerto
+                            📍 {{ $order->workshop?->name ?? 'SCA Audio Purwokerto' }}
                         </span>
                         <span class="text-[11px] text-zinc-500 block mt-0.5">
                             {{ $order->created_at->format('d/m/Y H:i') }} WIB
@@ -160,7 +201,7 @@
                             Custom
                         </span>
                     @elseif ($order->isHybrid())
-                        <span class="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
+                        <span class="rounded history-chip px-2 py-0.5 text-[10px] font-semibold history-accent">
                             Hybrid
                         </span>
                     @elseif ($order->isProductOnly())
@@ -188,9 +229,9 @@
                     <div>
                         <span class="text-zinc-500 block">Total Pesanan:</span>
                         @if ($order->isCustom() && !$order->isPriceDetermined())
-                            <span class="text-amber-400 font-medium italic text-[11px]">Menunggu Penawaran</span>
+                            <span class="history-accent font-medium italic text-[11px]">Menunggu Penawaran</span>
                         @else
-                            <span class="text-amber-400 font-bold">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                            <span class="history-accent font-bold">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
                         @endif
                     </div>
                 </div>
@@ -205,7 +246,7 @@
                 <div class="space-y-1.5 border-t border-white/5 pt-2.5 text-xs">
                     <div class="flex items-center justify-between">
                         <span class="text-zinc-400">Pengambilan:</span>
-                        <span class="text-zinc-200 font-medium">SCA Audio Purwokerto</span>
+                        <span class="text-zinc-200 font-medium">{{ $order->workshop?->name ?? 'SCA Audio Purwokerto' }}</span>
                     </div>
                     <div class="flex items-center justify-between">
                         <span class="text-zinc-400">Status Pesanan:</span>
@@ -218,6 +259,10 @@
                         @if ($order->payment)
                             <span class="rounded-full px-2 py-0.5 text-[10px] font-medium border {{ $order->payment->status_badge_class }}">
                                 {{ $order->payment->status_label }}
+                            </span>
+                        @elseif ($order->isProductOrder())
+                            <span class="rounded-full bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 text-[10px] text-sky-300">
+                                Bayar di Bengkel
                             </span>
                         @elseif ($order->isCustom())
                             <span class="rounded-full bg-zinc-800/80 border border-white/10 px-2 py-0.5 text-[10px] text-zinc-400">
@@ -236,7 +281,7 @@
                         Nota &amp; tiket tersedia setelah pembayaran diverifikasi.
                     </div>
                 @elseif ($order->isCustom() && !$order->isPriceDetermined())
-                    <div class="text-[10px] text-amber-300/90 italic text-center py-1 bg-amber-500/5 rounded border border-amber-500/20">
+                    <div class="text-[10px] history-accent italic text-center py-1 history-chip rounded border">
                         Menunggu review &amp; penawaran biaya dari tim teknisi SCA Audio.
                     </div>
                 @endif
@@ -247,7 +292,7 @@
                             <span>📄</span> Unduh Nota &amp; Tiket (PDF)
                         </a>
                     @elseif ($order->isServiceOrder() && (!$order->payment || !$order->payment->isPaid()))
-                        <a href="{{ route('payment.show', $order) }}" class="flex-1 text-center rounded bg-amber-500/20 border border-amber-500/30 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400 hover:text-zinc-950 transition">
+                        <a href="{{ route('payment.show', $order) }}" class="flex-1 text-center rounded history-secondary border px-3 py-2 text-xs font-semibold  transition">
                             Bayar Pesanan
                         </a>
                     @endif
@@ -263,4 +308,5 @@
         {{ $orders->links() }}
     </div>
 @endif
+</div>
 @endsection

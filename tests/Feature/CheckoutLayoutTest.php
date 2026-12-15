@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
-use App\Models\Product;
+use App\Models\BusinessSetting;
+use App\Models\Order;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -16,7 +17,7 @@ class CheckoutLayoutTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        \App\Models\BusinessSetting::clearCache();
+        BusinessSetting::clearCache();
         Role::firstOrCreate(['name' => 'pembeli']);
         Role::firstOrCreate(['name' => 'admin']);
     }
@@ -25,35 +26,37 @@ class CheckoutLayoutTest extends TestCase
     {
         $user = User::factory()->create();
         $user->assignRole('pembeli');
+
         return $user;
     }
 
-    private function createProductWithCart(User $user): Product
+    /**
+     * The service cart only accepts services; products go through the separate inventory cart.
+     */
+    private function createServiceWithCart(User $user): Service
     {
-        $category = Category::create([
-            'name' => 'Audio Parts',
-            'slug' => 'audio-parts-' . uniqid(),
-            'is_active' => true,
-        ]);
-
-        $product = Product::create([
-            'category_id' => $category->id,
-            'name' => 'Tweeter Set CarTune',
-            'slug' => 'tweeter-set-' . uniqid(),
+        $service = Service::create([
+            'name' => 'Pemasangan Tweeter CarTune',
+            'slug' => 'pemasangan-tweeter-'.uniqid(),
             'price' => 350000.0,
-            'stock' => 10,
+            'pricing_type' => 'fixed',
+            'duration_days_min' => 1,
+            'duration_days_max' => 1,
+            'daily_capacity' => 3,
             'is_active' => true,
         ]);
 
-        $cart = $user->getOrCreateCart();
-        $cart->items()->create([
-            'product_id' => $product->id,
-            'service_id' => null,
+        $user->getOrCreateCart()->items()->create([
+            'service_id' => $service->id,
             'quantity' => 1,
-            'price' => $product->price,
         ]);
 
-        return $product;
+        return $service;
+    }
+
+    private function bookingDate(): string
+    {
+        return now()->addDay()->toDateString();
     }
 
     public function test_guest_is_redirected_from_checkout(): void
@@ -65,7 +68,7 @@ class CheckoutLayoutTest extends TestCase
     public function test_checkout_page_renders_with_customer_sidebar_and_active_cart_menu(): void
     {
         $customer = $this->customer();
-        $this->createProductWithCart($customer);
+        $this->createServiceWithCart($customer);
 
         $response = $this->actingAs($customer)->get(route('checkout.index'));
 
@@ -87,17 +90,17 @@ class CheckoutLayoutTest extends TestCase
 
         // Header shows customer name and role badge
         $response->assertSee($customer->name);
-        $response->assertSee('· Pembeli');
+        $response->assertSeeText('· Pembeli');
 
         // Old horizontal public navbar is NOT rendered
         $response->assertDontSee('id="public-mobile-nav"', false);
 
-        // Workshop Pickup System Sections
-        $response->assertSee('Checkout Pesanan');
+        // Service checkout sections (item pickup lives in the separate inventory checkout)
+        $response->assertSee('Checkout Jasa / Booking Workshop');
         $response->assertSee('Informasi Pembeli');
         $response->assertSee('Nama Lengkap');
         $response->assertSee('Nomor WhatsApp / Telepon');
-        $response->assertSee('Pengambilan di Bengkel');
+        $response->assertSee('Lokasi Pengerjaan Bengkel');
         $response->assertSee('SCA Audio Purwokerto');
         $response->assertSee('Catatan Tambahan');
         $response->assertSee('Ringkasan Pesanan');
@@ -115,21 +118,22 @@ class CheckoutLayoutTest extends TestCase
     public function test_checkout_creates_order_without_pickup_code_and_uses_customer_identity(): void
     {
         $customer = $this->customer();
-        $product = $this->createProductWithCart($customer);
+        $service = $this->createServiceWithCart($customer);
 
         $response = $this->actingAs($customer)->post(route('checkout.store'), [
+            'booking_start_date' => $this->bookingDate(),
             'customer_name' => 'Budi Pratama',
             'customer_phone' => '081234567899',
             'notes' => 'Diambil sore hari',
             'payment_method' => 'transfer',
         ]);
 
-        $order = \App\Models\Order::first();
+        $order = Order::first();
         $this->assertNotNull($order);
         $this->assertNull($order->pickup_code);
         $this->assertFalse((bool) $order->requires_shipping);
         $this->assertEquals(0, (float) $order->shipping_cost);
-        $this->assertEquals($product->price, (float) $order->total);
+        $this->assertEquals($service->price, (float) $order->total);
         $this->assertEquals('Budi Pratama', $order->shipping_name);
         $this->assertEquals('081234567899', $order->shipping_phone);
 
@@ -148,15 +152,16 @@ class CheckoutLayoutTest extends TestCase
     public function test_orders_index_and_detail_display_customer_identity_without_pickup_code(): void
     {
         $customer = $this->customer();
-        $this->createProductWithCart($customer);
+        $this->createServiceWithCart($customer);
 
         $this->actingAs($customer)->post(route('checkout.store'), [
+            'booking_start_date' => $this->bookingDate(),
             'customer_name' => 'Siti Aisyah',
             'customer_phone' => '085712345678',
             'payment_method' => 'cash',
         ]);
 
-        $order = \App\Models\Order::first();
+        $order = Order::first();
         $this->assertNotNull($order);
 
         // My Orders list
@@ -183,15 +188,16 @@ class CheckoutLayoutTest extends TestCase
     public function test_admin_can_search_order_by_name_phone_and_order_number(): void
     {
         $customer = $this->customer();
-        $this->createProductWithCart($customer);
+        $this->createServiceWithCart($customer);
 
         $this->actingAs($customer)->post(route('checkout.store'), [
+            'booking_start_date' => $this->bookingDate(),
             'customer_name' => 'Doni Kusuma',
             'customer_phone' => '082198765432',
             'payment_method' => 'transfer',
         ]);
 
-        $order = \App\Models\Order::first();
+        $order = Order::first();
 
         $admin = User::factory()->create();
         $admin->assignRole('admin');

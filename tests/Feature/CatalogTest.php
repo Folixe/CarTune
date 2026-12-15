@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Service;
 use App\Models\User;
+use App\Models\Workshop;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -29,16 +30,14 @@ class CatalogTest extends TestCase
         return User::factory()->create(['role' => 'admin']);
     }
 
-    public function test_public_catalog_pages_work_without_login(): void
+    public function test_public_service_pages_work_without_login_and_legacy_product_urls_redirect(): void
     {
         $this->seed(CatalogSeeder::class);
         $product = Product::first();
         $service = Service::first();
 
-        $this->get('/products')->assertOk()->assertSee($product->name);
-        $this->get('/products?search=Subwoofer&category=subwoofer&sort=price_desc')->assertOk()->assertSee('Subwoofer');
-        $this->get('/products?search=zzzznotfound')->assertOk()->assertSee('Produk tidak ditemukan');
-        $this->get("/products/{$product->slug}")->assertOk()->assertSee($product->name);
+        $this->get('/products')->assertStatus(301)->assertRedirect('/services');
+        $this->get("/products/{$product->slug}")->assertStatus(301)->assertRedirect('/services');
         $this->get('/services')->assertOk()->assertSee($service->name);
         $this->get("/services/{$service->slug}")->assertOk()->assertSee($service->name);
     }
@@ -63,24 +62,22 @@ class CatalogTest extends TestCase
         }
     }
 
-    public function test_sorting_and_pagination(): void
+    public function test_inventory_catalog_is_sorted_by_name_and_paginated(): void
     {
-        $cat = Category::create(['name' => 'Speaker', 'slug' => 'speaker']);
-        foreach (range(1, 15) as $i) {
-            Product::create(['category_id' => $cat->id, 'name' => "P{$i}", 'slug' => "p-{$i}", 'price' => $i * 1000, 'stock' => 1]);
+        $workshop = Workshop::factory()->create();
+        foreach (range(15, 1) as $i) {
+            Product::factory()->for($workshop)->create(['name' => sprintf('Barang %02d', $i), 'slug' => "barang-{$i}"]);
         }
-        $res = $this->get('/products?sort=price_asc');
-        $res->assertOk();
-        $this->assertSame(1000.0, (float) $res->viewData('products')->first()->price);
-        $this->assertSame(15, $res->viewData('products')->total());
-        $this->get('/products?page=2')->assertOk()->assertSee('P');
-    }
 
-    public function test_inactive_product_is_hidden(): void
-    {
-        $p = Product::create(['name' => 'Hidden', 'slug' => 'hidden', 'price' => 1, 'stock' => 1, 'is_active' => false]);
-        $this->get('/products')->assertDontSee('Hidden');
-        $this->get('/products/hidden')->assertNotFound();
+        $firstPage = $this->get(route('inventory.index'));
+        $firstPage->assertOk();
+        $this->assertSame(15, $firstPage->viewData('products')->total());
+        $this->assertCount(12, $firstPage->viewData('products')->items());
+        $this->assertSame('Barang 01', $firstPage->viewData('products')->first()->name);
+
+        $this->get(route('inventory.index', ['page' => 2]))->assertOk()
+            ->assertSee('Barang 15')
+            ->assertDontSee('Barang 01');
     }
 
     public function test_admin_area_requires_admin(): void
@@ -123,10 +120,11 @@ class CatalogTest extends TestCase
         Storage::fake('public');
         $admin = $this->admin();
         $cat = Category::create(['name' => 'Speaker', 'slug' => 'speaker']);
+        $workshop = Workshop::factory()->create();
 
         $this->actingAs($admin)->post('/admin/products', [
             'name' => 'Speaker Test', 'category_id' => $cat->id, 'price' => 500000, 'stock' => 3,
-            'description' => 'Desc', 'is_active' => '1',
+            'description' => 'Desc', 'is_active' => '1', 'workshop_id' => $workshop->id,
             'images' => [$this->img('a.png'), $this->img('b.png')],
         ])->assertRedirect('/admin/products')->assertSessionHasNoErrors();
 
@@ -134,7 +132,7 @@ class CatalogTest extends TestCase
         $this->assertCount(2, $product->images);
         Storage::disk('public')->assertExists($product->images->first()->image_path);
 
-        $this->get('/products/speaker-test')->assertOk()->assertSee('/storage/'.$product->images->first()->image_path, false);
+        $this->get(route('inventory.index'))->assertOk()->assertSee('/storage/'.$product->images->first()->image_path, false);
 
         // invalid file rejected
         $this->actingAs($admin)->put('/admin/products/speaker-test', [
@@ -196,31 +194,5 @@ class CatalogTest extends TestCase
         $custRes->assertOk();
         $custRes->assertSee($service->name);
         $custRes->assertSee('+ Keranjang');
-    }
-
-    public function test_customer_can_add_product_to_cart_from_catalog(): void
-    {
-        $cat = Category::create(['name' => 'Audio', 'slug' => 'audio']);
-        $product = Product::create([
-            'category_id' => $cat->id,
-            'name' => 'CarTune Speaker Elite',
-            'slug' => 'cartune-speaker-elite',
-            'price' => 1250000,
-            'stock' => 5,
-            'is_active' => true,
-        ]);
-
-        $customer = User::factory()->create(['role' => 'customer']);
-
-        $res = $this->actingAs($customer)->post(route('cart.add-product'), [
-            'product_id' => $product->id,
-            'quantity' => 1,
-        ]);
-
-        $res->assertRedirect(route('cart.index'));
-        $this->assertDatabaseHas('cart_items', [
-            'product_id' => $product->id,
-            'quantity' => 1,
-        ]);
     }
 }

@@ -80,16 +80,16 @@
             <div>
                 <span class="text-zinc-500 block uppercase tracking-wider text-[10px] font-semibold">Status Pembayaran</span>
                 <span class="text-sm sm:text-base font-semibold text-emerald-400 block mt-0.5">
-                    {{ $order->payment ? $order->payment->status_label : '-' }}
+                    {{ $order->payment ? $order->payment->status_label : ($order->isProductOrder() ? 'Bayar di Bengkel' : '-') }}
                 </span>
             </div>
         </div>
         <div class="mt-3 pt-3 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-zinc-400 gap-2">
             <div>
-                📍 Lokasi Workshop: <strong class="text-zinc-200">SCA Audio Purwokerto</strong>
+                📍 {{ $order->isProductOrder() ? 'Lokasi Pengambilan' : 'Lokasi Workshop' }}: <strong class="text-zinc-200">{{ $order->workshop?->name ?? 'SCA Audio Purwokerto' }}</strong>
             </div>
             <div class="text-[11px] text-zinc-500">
-                Cukup sebutkan <strong>Nama</strong> atau <strong>Nomor WhatsApp</strong> Anda kepada staf bengkel saat kedatangan pengerjaan layanan.
+                Cukup sebutkan <strong>Nama</strong> atau <strong>Nomor WhatsApp</strong> Anda kepada staf bengkel saat {{ $order->isProductOrder() ? 'mengambil barang' : 'kedatangan pengerjaan layanan' }}.
             </div>
         </div>
     </div>
@@ -251,6 +251,32 @@
             </div>
         @endif
 
+        @if ($order->isProductOrder())
+        {{-- Lokasi Pengambilan Barang (Inventory) --}}
+        <div class="rounded-2xl border border-amber-500/30 bg-zinc-900/60 p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <span>📍</span> Ambil Barang di Bengkel
+                </h2>
+                <span class="rounded bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-xs font-semibold text-sky-300">
+                    Tanpa Pengiriman
+                </span>
+            </div>
+            <div class="rounded-xl border border-white/5 bg-zinc-950 p-3.5 space-y-1.5 text-xs">
+                <p class="text-sm font-semibold text-amber-400">{{ $order->workshop?->name ?? '-' }}</p>
+                <p class="text-zinc-300 leading-relaxed">📍 <strong>Alamat:</strong> {{ $order->workshop?->address ?? '-' }}</p>
+                @if ($order->workshop?->opening_hours)
+                    <p class="text-zinc-400">🕒 <strong>Jam Buka:</strong> {{ $order->workshop->opening_hours }}</p>
+                @endif
+                @if ($order->workshop?->phone)
+                    <p class="text-zinc-400">📞 {{ $order->workshop->phone }}</p>
+                @endif
+                <p class="text-zinc-400 text-[11px] pt-1">
+                    Datang ke bengkel setelah status pesanan menjadi <strong>Siap Diambil</strong>. Pembayaran dilakukan di bengkel saat pengambilan.
+                </p>
+            </div>
+        </div>
+        @else
         {{-- Informasi Lokasi Workshop SCA Audio Purwokerto --}}
         <div class="rounded-2xl border border-amber-500/30 bg-zinc-900/60 p-4 sm:p-6 space-y-4">
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -301,6 +327,7 @@
                 </div>
             @endif
         </div>
+        @endif
 
         {{-- Phase 5: Jadwal Workshop Booking --}}
         @if ($order->workshopBooking)
@@ -365,10 +392,17 @@
         <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 sm:p-6 space-y-4 lg:sticky lg:top-20">
             <h2 class="text-base sm:text-lg font-bold">Ringkasan Biaya</h2>
 
-            @if ($order->isCustom() && !$order->isPriceDetermined())
+            @if ($order->isCustom())
                 @php
                     $latestQuote = $order->quotes()->first();
+                    $estimatedDays = $latestQuote && ($latestQuote->isSent() || $latestQuote->isAccepted())
+                        ? $latestQuote->estimated_work_days : null;
                 @endphp
+                <p class="text-xs text-zinc-300">
+                    {{ $estimatedDays ? 'Estimasi pengerjaan dari admin: '.$estimatedDays.' hari kerja.' : 'Estimasi hari kerja menunggu konfirmasi admin.' }}
+                </p>
+            @endif
+            @if ($order->isCustom() && !$order->isPriceDetermined())
                 @if ($latestQuote && $latestQuote->isSent())
                     <div class="space-y-3 text-xs sm:text-sm">
                         <div class="flex justify-between text-zinc-400">
@@ -437,6 +471,36 @@
                         </div>
                     @endif
                 @endif
+            @elseif ($order->isProductOrder())
+                <div class="space-y-3 text-xs sm:text-sm">
+                    <div class="flex justify-between text-zinc-400">
+                        <span>Subtotal</span>
+                        <span class="text-zinc-200 font-medium">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="flex justify-between text-zinc-400">
+                        <span>Pengiriman</span>
+                        <span class="text-emerald-400 font-medium">Ambil di bengkel</span>
+                    </div>
+                    <div class="border-t border-white/10 pt-3 flex justify-between text-sm sm:text-base font-bold">
+                        <span>Total Dibayar di Bengkel</span>
+                        <span class="text-amber-400">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                    </div>
+                </div>
+                <div class="rounded-xl bg-zinc-950 p-4 border border-white/5 text-xs space-y-2">
+                    <div class="flex justify-between items-center text-zinc-400">
+                        <span>Status:</span>
+                        <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold border {{ $order->status_badge_class }}">{{ $order->status_label }}</span>
+                    </div>
+                    @if ($order->status_changed_at)
+                        <div class="flex justify-between text-zinc-400">
+                            <span>Diperbarui:</span>
+                            <span class="text-zinc-200">{{ $order->status_changed_at->format('d/m/Y H:i') }} WIB</span>
+                        </div>
+                    @endif
+                    <p class="text-[11px] text-zinc-400 leading-relaxed pt-1 border-t border-white/5">
+                        Tidak ada pembayaran online untuk pesanan barang. Bayar langsung kepada staf bengkel saat mengambil barang.
+                    </p>
+                </div>
             @else
                 <div class="space-y-3 text-xs sm:text-sm">
                     <div class="flex justify-between text-zinc-400">

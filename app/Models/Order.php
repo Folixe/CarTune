@@ -9,14 +9,29 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
+    /**
+     * Allowed status transitions for inventory (barang) pickup orders.
+     *
+     * @var array<string, list<string>>
+     */
+    public const PRODUCT_STATUS_TRANSITIONS = [
+        'pending' => ['processing', 'cancelled'],
+        'processing' => ['ready_for_pickup', 'cancelled'],
+        'ready_for_pickup' => ['completed', 'cancelled'],
+        'completed' => [],
+        'cancelled' => [],
+    ];
+
     protected $fillable = [
         'user_id',
         'order_number',
         'order_type',
+        'workshop_id',
         'queue_number',
         'service_date',
         'pickup_code',
         'status',
+        'status_changed_at',
         'subtotal',
         'shipping_cost',
         'total',
@@ -38,7 +53,28 @@ class Order extends Model
             'shipping_cost' => 'decimal:2',
             'total' => 'decimal:2',
             'requires_shipping' => 'boolean',
+            'status_changed_at' => 'datetime',
         ];
+    }
+
+    public function workshop(): BelongsTo
+    {
+        return $this->belongsTo(Workshop::class);
+    }
+
+    public function isProductOrder(): bool
+    {
+        return $this->order_type === 'product';
+    }
+
+    /**
+     * Statuses an admin may move this inventory order to next.
+     *
+     * @return list<string>
+     */
+    public function nextProductStatuses(): array
+    {
+        return self::PRODUCT_STATUS_TRANSITIONS[$this->status] ?? [];
     }
 
     public function getFormattedQueueNumberAttribute(): ?string
@@ -103,7 +139,7 @@ class Order extends Model
 
     public function isServiceOrder(): bool
     {
-        return $this->order_type !== 'custom';
+        return ! in_array($this->order_type, ['custom', 'product'], true);
     }
 
     public function isPriceDetermined(): bool
@@ -117,6 +153,10 @@ class Order extends Model
 
     public function canAcceptPayment(): bool
     {
+        if ($this->isProductOrder()) {
+            return false;
+        }
+
         if ($this->isServiceOrder()) {
             return true;
         }
@@ -126,14 +166,20 @@ class Order extends Model
 
     public function getOrderTypeLabelAttribute(): string
     {
-        return $this->isCustom() ? 'Custom' : 'Layanan';
+        return match ($this->order_type) {
+            'custom' => 'Custom',
+            'product' => 'Barang',
+            default => 'Layanan',
+        };
     }
 
     public function getOrderTypeBadgeClassAttribute(): string
     {
-        return $this->isCustom()
-            ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
-            : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        return match ($this->order_type) {
+            'custom' => 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+            'product' => 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+            default => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        };
     }
 
     public function hasService(): bool

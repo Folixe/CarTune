@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\InventoryOrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -44,14 +45,16 @@ class OrderController extends Controller
         $status = $request->get('status', 'all');
         $search = $request->get('search');
 
-        $query = Order::with(['user', 'payment', 'workshopBooking', 'customDetail.images', 'items'])
+        $query = Order::with(['user', 'payment', 'workshopBooking', 'workshop', 'customDetail.images', 'items'])
             ->withCount('items');
 
-        // Filter by Order Type: all, service, custom
+        // Filter by Order Type: all, service, custom, product
         if ($type === 'service') {
-            $query->where('order_type', '!=', 'custom');
+            $query->whereNotIn('order_type', ['custom', 'product']);
         } elseif ($type === 'custom') {
             $query->where('order_type', 'custom');
+        } elseif ($type === 'product') {
+            $query->where('order_type', 'product');
         }
 
         // Filter by Order Status
@@ -84,8 +87,9 @@ class OrderController extends Controller
 
         $counts = [
             'all' => Order::count(),
-            'service' => Order::where('order_type', '!=', 'custom')->count(),
+            'service' => Order::whereNotIn('order_type', ['custom', 'product'])->count(),
             'custom' => Order::where('order_type', 'custom')->count(),
+            'product' => Order::where('order_type', 'product')->count(),
         ];
 
         return view('admin.orders.index', compact('orders', 'type', 'status', 'search', 'counts'));
@@ -102,6 +106,7 @@ class OrderController extends Controller
             'items.product',
             'items.service',
             'workshopBooking',
+            'workshop',
             'customDetail.images',
         ]);
 
@@ -111,14 +116,23 @@ class OrderController extends Controller
     /**
      * Update order status using existing order lifecycle.
      */
-    public function updateStatus(Request $request, Order $order)
+    public function updateStatus(Request $request, Order $order, InventoryOrderService $inventoryOrders): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:pending,pending_payment,paid,processing,ready_for_pickup,completed,cancelled'],
         ]);
 
+        if ($order->isProductOrder()) {
+            $order = $inventoryOrders->changeStatus($order, $validated['status']);
+            $stockNote = $order->status === 'cancelled' ? ' Stok barang telah dikembalikan.' : '';
+
+            return redirect()->route('admin.orders.show', $order)
+                ->with('success', "Status pesanan #{$order->order_number} berhasil diperbarui menjadi {$order->status_label}.{$stockNote}");
+        }
+
         $order->update([
             'status' => $validated['status'],
+            'status_changed_at' => $order->status !== $validated['status'] ? now() : $order->status_changed_at,
         ]);
 
         return redirect()->route('admin.orders.show', $order)

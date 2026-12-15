@@ -19,6 +19,7 @@ class CustomerDashboardController extends Controller
         $totalOrdersCount = $user->orders()->count();
 
         $unpaidOrdersCount = $user->orders()
+            ->where('order_type', '!=', 'product')
             ->whereDoesntHave('payment', fn ($q) => $q->where('payment_status', 'paid'))
             ->count();
 

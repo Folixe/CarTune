@@ -37,13 +37,25 @@
                 <div class="text-xs">
                     <span class="text-zinc-500 block text-[10px] uppercase font-semibold">Status Saat Ini:</span>
                     <span class="font-bold text-white">{{ $order->status_label }}</span>
+                    @if ($order->status_changed_at)
+                        <span class="block text-[10px] text-zinc-500">Sejak {{ $order->status_changed_at->format('d/m/Y H:i') }} WIB</span>
+                    @endif
+                    @error('status')<span role="alert" class="block text-[11px] text-rose-400">{{ $message }}</span>@enderror
                 </div>
-                <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="flex items-center gap-2" data-confirm="Apakah Anda yakin ingin memperbarui status pesanan ini?" data-confirm-title="Perbarui Status Pesanan" data-confirm-btn="Ya, Perbarui" data-confirm-type="warning">
+                @if ($order->isProductOrder() && $order->nextProductStatuses() === [])
+                    <span class="text-xs text-zinc-500">Status final — tidak dapat diubah.</span>
+                @else
+                <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="flex items-center gap-2" data-confirm="{{ $order->isProductOrder() ? 'Perbarui status pesanan barang? Membatalkan pesanan akan mengembalikan stok.' : 'Apakah Anda yakin ingin memperbarui status pesanan ini?' }}" data-confirm-title="Perbarui Status Pesanan" data-confirm-btn="Ya, Perbarui" data-confirm-type="warning">
                     @csrf
                     @method('PATCH')
                     <select name="status" class="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-amber-400 focus:outline-none">
                         @php
-                            $availableStatuses = [
+                            $availableStatuses = $order->isProductOrder() ? array_intersect_key([
+                                'processing' => 'Diproses',
+                                'ready_for_pickup' => 'Siap Diambil',
+                                'completed' => 'Selesai (Sudah Diambil & Dibayar)',
+                                'cancelled' => 'Dibatalkan (Stok Dikembalikan)',
+                            ], array_flip($order->nextProductStatuses())) : [
                                 'pending' => 'Menunggu Review',
                                 'pending_payment' => 'Menunggu Pembayaran',
                                 'paid' => 'Sudah Dibayar',
@@ -63,6 +75,7 @@
                         Update Status
                     </button>
                 </form>
+                @endif
             </div>
         </div>
     </div>
@@ -158,6 +171,7 @@
                                             <span class="text-[11px] text-zinc-400">{{ $quote->status_label }}</span>
                                         </div>
                                         <p class="text-zinc-300 whitespace-pre-line">{{ $quote->scope_summary }}</p>
+                                        <p>Estimasi pengerjaan: {{ $quote->estimated_work_days ? $quote->estimated_work_days.' hari kerja' : 'Belum tercatat' }}</p>
                                         @if ($quote->admin_notes)
                                             <p class="text-[11px] text-zinc-400">Catatan admin: {{ $quote->admin_notes }}</p>
                                         @endif
@@ -183,6 +197,13 @@
                                            class="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none">
                                 </div>
                                 <div>
+                                    <label for="quote_days" class="block text-[11px] text-zinc-400 mb-1">Estimasi pengerjaan (hari kerja)</label>
+                                    <input type="number" name="estimated_work_days" id="quote_days" min="1" step="1" required value="{{ old('estimated_work_days') }}"
+                                           aria-describedby="quote_days_hint" class="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white">
+                                    <p id="quote_days_hint" class="mt-1 text-xs text-zinc-400">Pertimbangkan volume pekerjaan dan antrean bengkel saat menyusun penawaran.</p>
+                                    @error('estimated_work_days') <p class="text-xs text-rose-300">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
                                     <label for="quote_scope" class="block text-[11px] text-zinc-400 mb-1">Rincian Lingkup Pekerjaan</label>
                                     <textarea name="scope_summary" id="quote_scope" rows="3" required
                                               placeholder="Jelaskan detail pekerjaan, komponen, dan jasa yang termasuk dalam penawaran ini..."
@@ -192,7 +213,7 @@
                                     <label for="quote_admin_notes" class="block text-[11px] text-zinc-400 mb-1">Catatan Tambahan (Opsional)</label>
                                     <input type="text" name="admin_notes" id="quote_admin_notes"
                                            value="{{ old('admin_notes') }}"
-                                           placeholder="Estimasi durasi, garansi instalasi, dll."
+                                           placeholder="Misalnya, ketentuan garansi instalasi."
                                            class="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none">
                                 </div>
                                 <button type="submit" class="w-full rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-amber-400 transition">
@@ -265,6 +286,15 @@
                         </table>
                     </div>
                 </div>
+
+                @if ($order->isProductOrder())
+                    <div class="rounded-2xl border border-sky-500/30 bg-zinc-900/60 p-5 sm:p-6 space-y-2 text-xs">
+                        <h3 class="text-sm font-bold text-white border-b border-white/10 pb-2">Bengkel Pengambilan Barang</h3>
+                        <p class="text-sm font-semibold text-amber-400">{{ $order->workshop?->name ?? '-' }}</p>
+                        <p class="text-zinc-300">{{ $order->workshop?->address }}</p>
+                        <p class="text-zinc-500">Stok sudah dipesankan saat checkout. Membatalkan pesanan mengembalikan stok; status Selesai berarti barang sudah diambil dan dibayar di bengkel.</p>
+                    </div>
+                @endif
 
                 {{-- Jadwal Workshop Reguler jika ada --}}
                 @if ($order->workshopBooking)
@@ -376,7 +406,7 @@
                         </div>
                         <div class="flex justify-between text-zinc-400 pt-1">
                             <span>Metode Pembayaran:</span>
-                            <span class="text-white">{{ $order->payment?->method_label ?? 'Transfer Bank' }}</span>
+                            <span class="text-white">{{ $order->payment?->method_label ?? ($order->isProductOrder() ? 'Bayar di Bengkel saat Pengambilan' : 'Transfer Bank') }}</span>
                         </div>
                         <div class="flex justify-between text-zinc-400">
                             <span>Status Pembayaran:</span>

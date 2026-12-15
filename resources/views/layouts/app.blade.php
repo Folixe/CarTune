@@ -25,6 +25,7 @@
         <div class="hidden lg:flex items-center gap-1 text-sm">
             <a href="{{ route('home') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('home') ? 'text-amber-400' : 'text-zinc-300' }}">Beranda</a>
             <a href="{{ route('services.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('services.*') ? 'text-amber-400' : 'text-zinc-300' }}">Layanan</a>
+            <a href="{{ route('inventory.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('inventory.*') ? 'text-amber-400' : 'text-zinc-300' }}">Barang</a>
             <a href="{{ route('gallery.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('gallery.*') ? 'text-amber-400' : 'text-zinc-300' }}">Galeri</a>
             <a href="{{ route('home') }}#lokasi-bengkel" class="px-3 py-2 rounded-md hover:bg-white/5 text-zinc-300">Tentang/Kontak</a>
             @auth
@@ -72,6 +73,7 @@
     <div id="public-mobile-nav" class="hidden lg:hidden border-t border-white/10 bg-zinc-950 px-4 py-3 space-y-1">
         <a href="{{ route('home') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('home') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Beranda</a>
         <a href="{{ route('services.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('services.*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Layanan</a>
+        <a href="{{ route('inventory.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('inventory.*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Barang</a>
         <a href="{{ route('gallery.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('gallery.*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Galeri</a>
         <a href="{{ route('home') }}#lokasi-bengkel" class="block px-3 py-2 rounded-md text-sm text-zinc-300 hover:bg-white/5">Tentang/Kontak</a>
         @auth

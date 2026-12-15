@@ -11,6 +11,7 @@ class CustomOrderQuote extends Model
         'order_id',
         'revision',
         'amount',
+        'estimated_work_days',
         'scope_summary',
         'admin_notes',
         'customer_notes',
@@ -23,6 +24,7 @@ class CustomOrderQuote extends Model
     protected function casts(): array
     {
         return [
+            'estimated_work_days' => 'integer',
             'revision' => 'integer',
             'amount' => 'decimal:2',
             'sent_at' => 'datetime',

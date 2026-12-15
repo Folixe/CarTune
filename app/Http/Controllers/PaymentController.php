@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BankAccount;
 use App\Models\Order;
 use App\Models\Payment;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -21,8 +22,7 @@ class PaymentController extends Controller
         );
 
         if (! $order->canAcceptPayment()) {
-            return redirect()->route('orders.show', $order)
-                ->with('error', 'Pembayaran untuk pesanan custom hanya dapat dilakukan setelah Anda menyetujui penawaran harga resmi dari admin.');
+            return $this->paymentUnavailable($order);
         }
 
         $payment = $order->payment;
@@ -57,8 +57,7 @@ class PaymentController extends Controller
         );
 
         if (! $order->canAcceptPayment()) {
-            return redirect()->route('orders.show', $order)
-                ->with('error', 'Pembayaran untuk pesanan custom hanya dapat dilakukan setelah Anda menyetujui penawaran harga resmi dari admin.');
+            return $this->paymentUnavailable($order);
         }
 
         $payment = $order->payment;
@@ -133,8 +132,7 @@ class PaymentController extends Controller
         );
 
         if (! $order->canAcceptPayment()) {
-            return redirect()->route('orders.show', $order)
-                ->with('error', 'Pembayaran untuk pesanan custom hanya dapat dilakukan setelah Anda menyetujui penawaran harga resmi dari admin.');
+            return $this->paymentUnavailable($order);
         }
 
         $payment = $order->payment;
@@ -215,5 +213,14 @@ class PaymentController extends Controller
 
         return redirect()->route('payment.show', $order)
             ->with('success', 'Bukti transfer berhasil diunggah dan sedang menunggu verifikasi oleh admin.');
+    }
+
+    private function paymentUnavailable(Order $order): RedirectResponse
+    {
+        $message = $order->isProductOrder()
+            ? 'Pesanan barang tidak dibayar online. Pembayaran dilakukan langsung saat pengambilan di bengkel.'
+            : 'Pembayaran untuk pesanan custom hanya dapat dilakukan setelah Anda menyetujui penawaran harga resmi dari admin.';
+
+        return redirect()->route('orders.show', $order)->with('error', $message);
     }
 }

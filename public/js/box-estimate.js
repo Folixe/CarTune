@@ -99,6 +99,7 @@
             if (pending !== request) return;
             result.innerHTML = data.html;
             token.value = data.token;
+            window.dispatchEvent(new CustomEvent('cartune:estimate-updated', { detail: data.estimate }));
         } catch (error) {
             if (pending === request) result.textContent = error instanceof TypeError
                 ? 'Koneksi terputus. Coba lagi atau kirim permintaan untuk ditinjau teknisi.' : error.message;

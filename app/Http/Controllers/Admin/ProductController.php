@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\Workshop;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,10 +15,10 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $products = Product::with(['category', 'images'])
+        $products = Product::with(['category', 'workshop', 'images'])
             ->when($request->search, function ($q, $search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%");
             })
             ->when($request->category, function ($q, $categoryId) {
                 $q->where('category_id', $categoryId);
@@ -34,7 +35,9 @@ class ProductController extends Controller
     public function create()
     {
         $categories = Category::where('is_active', true)->orderBy('name')->get();
-        return view('admin.products.create', compact('categories'));
+        $workshops = Workshop::orderBy('name')->get();
+
+        return view('admin.products.create', compact('categories', 'workshops'));
     }
 
     public function store(Request $request)
@@ -42,6 +45,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
+            'workshop_id' => 'nullable|exists:workshops,id',
             'description' => 'nullable|string|max:5000',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
@@ -57,13 +61,14 @@ class ProductController extends Controller
         $originalSlug = $validated['slug'];
         $counter = 1;
         while (Product::where('slug', $validated['slug'])->exists()) {
-            $validated['slug'] = $originalSlug . '-' . $counter++;
+            $validated['slug'] = $originalSlug.'-'.$counter++;
         }
 
         $product = Product::create([
             'name' => $validated['name'],
             'slug' => $validated['slug'],
             'category_id' => $validated['category_id'],
+            'workshop_id' => $validated['workshop_id'] ?? null,
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
             'stock' => $validated['stock'],
@@ -88,7 +93,8 @@ class ProductController extends Controller
 
     public function show(Product $product)
     {
-        $product->load(['category', 'images']);
+        $product->load(['category', 'workshop', 'images']);
+
         return view('admin.products.show', compact('product'));
     }
 
@@ -96,7 +102,9 @@ class ProductController extends Controller
     {
         $product->load('images');
         $categories = Category::where('is_active', true)->orderBy('name')->get();
-        return view('admin.products.edit', compact('product', 'categories'));
+        $workshops = Workshop::orderBy('name')->get();
+
+        return view('admin.products.edit', compact('product', 'categories', 'workshops'));
     }
 
     public function update(Request $request, Product $product)
@@ -104,6 +112,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
+            'workshop_id' => 'nullable|exists:workshops,id',
             'description' => 'nullable|string|max:5000',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
@@ -119,13 +128,14 @@ class ProductController extends Controller
         $originalSlug = $validated['slug'];
         $counter = 1;
         while (Product::where('slug', $validated['slug'])->where('id', '!=', $product->id)->exists()) {
-            $validated['slug'] = $originalSlug . '-' . $counter++;
+            $validated['slug'] = $originalSlug.'-'.$counter++;
         }
 
         $product->update([
             'name' => $validated['name'],
             'slug' => $validated['slug'],
             'category_id' => $validated['category_id'],
+            'workshop_id' => $validated['workshop_id'] ?? null,
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
             'stock' => $validated['stock'],
@@ -153,6 +163,7 @@ class ProductController extends Controller
     {
         if ($product->orderItems()->exists()) {
             $product->update(['is_active' => false]);
+
             return redirect()->route('admin.products.index')
                 ->with('info', 'Produk memiliki riwayat transaksi pesanan. Demi integritas histori, produk dinonaktifkan alih-alih dihapus permanen.');
         }
@@ -170,9 +181,10 @@ class ProductController extends Controller
 
     public function toggleActive(Product $product)
     {
-        $product->update(['is_active' => !$product->is_active]);
+        $product->update(['is_active' => ! $product->is_active]);
 
         $status = $product->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
         return redirect()->route('admin.products.index')
             ->with('success', "Produk berhasil {$status}.");
     }

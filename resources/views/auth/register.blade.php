@@ -291,6 +291,9 @@
             transform: scale(0.995);
         }
 
+        .reg-google-btn { margin-top: 1.25rem; background: #fff; border: 1px solid #D0D0C8; }
+        .reg-google-btn:hover { background: #F0F0EA; }
+
         /* Login Link */
         .reg-login-row {
             margin-top: 1.15rem;
@@ -365,6 +368,15 @@
                 @include('partials.auth-back-button')
                 <h1 class="reg-heading">Create your account</h1>
                 <p class="reg-subheading">Isi beberapa informasi dan akun Anda siap digunakan.</p>
+
+                <form method="POST" action="{{ route('google.redirect', 'register') }}">
+                    @csrf
+                    <button type="submit" class="reg-submit-btn reg-google-btn">Lanjutkan dengan Google</button>
+                    @error('google')
+                        <p role="alert" class="reg-error-text">{{ $message }}</p>
+                    @enderror
+                </form>
+                <p class="reg-subheading">Dengan mendaftar melalui Google, Anda menyetujui Ketentuan Layanan dan Kebijakan Privasi.</p>
 
                 <form id="register-form" method="POST" action="{{ route('register') }}" class="reg-form">
                     @csrf

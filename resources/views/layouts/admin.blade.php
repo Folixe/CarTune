@@ -177,6 +177,8 @@
                 ['admin.orders.index', 'Pesanan', 'admin.orders.*', 'PS'],
                 ['admin.payments.index', 'Pembayaran', 'admin.payments.*', 'PB'],
                 ['admin.bank-accounts.index', 'Rekening Bank', 'admin.bank-accounts.*', 'RB'],
+                ['admin.products.index', 'Barang & Stok', 'admin.products.*', 'BR'],
+                ['admin.workshops.index', 'Bengkel', 'admin.workshops.*', 'BK'],
                 ['admin.categories.index', 'Kategori', 'admin.categories.*', 'KT'],
                 ['admin.services.index', 'Layanan', 'admin.services.*', 'LY'],
                 ['admin.vehicle-types.index', 'Tipe Kendaraan', 'admin.vehicle-types.*', 'TK'],

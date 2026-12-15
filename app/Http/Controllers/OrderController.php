@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -13,7 +12,7 @@ class OrderController extends Controller
     public function index()
     {
         $orders = auth()->user()->orders()
-            ->with(['payment', 'items'])
+            ->with(['payment', 'items', 'workshop'])
             ->withCount('items')
             ->latest()
             ->paginate(10);
@@ -30,7 +29,7 @@ class OrderController extends Controller
             'Anda tidak berwenang melihat pesanan ini.'
         );
 
-        $order->load(['items.product', 'items.service', 'payment']);
+        $order->load(['items.product', 'items.service', 'payment', 'workshop']);
 
         return view('orders.show', compact('order'));
     }
@@ -46,7 +45,7 @@ class OrderController extends Controller
 
         // 2. Strict Payment Verification Check
         $payment = $order->payment;
-        if (!$payment || !$payment->isPaid()) {
+        if (! $payment || ! $payment->isPaid()) {
             abort(403, 'Nota dan tiket pengambilan hanya dapat diunduh setelah pembayaran berhasil diverifikasi.');
         }
 
@@ -93,7 +92,7 @@ class OrderController extends Controller
 
                 Storage::disk('local')->put($cachePath, $pdfContent);
             } catch (\Throwable $e) {
-                Log::warning("Could not cache order PDF to disk: " . $e->getMessage());
+                Log::warning('Could not cache order PDF to disk: '.$e->getMessage());
             }
         }
 

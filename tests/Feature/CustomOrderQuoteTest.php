@@ -71,12 +71,17 @@ class CustomOrderQuoteTest extends TestCase
 
         $order = $this->createCustomOrder($buyer);
 
+        $this->actingAs($admin)->post(route('admin.orders.quotes.store', $order), [
+            'amount' => 1500000, 'scope_summary' => 'Instalasi speaker',
+        ])->assertSessionHasErrors('estimated_work_days');
+        $this->assertDatabaseCount('custom_order_quotes', 0);
+
         // 1. Admin sends quote revision 1
         $this->actingAs($admin)
             ->post(route('admin.orders.quotes.store', $order), [
                 'amount' => 1500000,
                 'scope_summary' => 'Instalasi speaker 2 pintu + subwoofer + kabel',
-                'admin_notes' => 'Estimasi pengerjaan 4 jam',
+                'estimated_work_days' => 3,
             ])
             ->assertRedirect(route('admin.orders.show', $order));
 
@@ -84,6 +89,8 @@ class CustomOrderQuoteTest extends TestCase
         $this->assertSame(1, $quote1->revision);
         $this->assertSame('sent', $quote1->status);
         $this->assertEquals(0, $order->fresh()->total);
+
+        $this->actingAs($buyer)->get(route('orders.show', $order))->assertSee('3 hari kerja');
 
         // Other user cannot accept/reject
         $this->actingAs($otherUser)
@@ -104,6 +111,7 @@ class CustomOrderQuoteTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.orders.quotes.store', $order), [
                 'amount' => 1250000,
+                'estimated_work_days' => 2,
                 'scope_summary' => 'Instalasi speaker 2 pintu + subwoofer (kabel bawaan pelanggan)',
             ])
             ->assertRedirect(route('admin.orders.show', $order));
@@ -127,6 +135,8 @@ class CustomOrderQuoteTest extends TestCase
         $this->assertEquals(1250000, (float) $order->total);
         $this->assertSame('pending_payment', $order->status);
         $this->assertTrue($order->isPriceDetermined());
+
+        $this->actingAs($buyer)->get(route('orders.show', $order))->assertSee('2 hari kerja')->assertDontSee('3 hari kerja');
 
         // 5. Payment page is now accessible and creates payment with accepted quote amount
         $this->actingAs($buyer)

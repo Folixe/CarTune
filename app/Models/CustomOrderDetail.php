@@ -72,6 +72,8 @@ class CustomOrderDetail extends Model
             'custom_interior' => 'Custom Interior',
             'soundproofing' => 'Soundproofing / Peredam',
             'instalasi_perangkat' => 'Instalasi Perangkat Audio',
+            'tuning_dsp' => 'Tuning DSP & Kalibrasi RTA',
+            'aksesori_kamera' => 'Kamera 360°, Dashcam & Ambient Light',
             'lainnya' => $this->custom_type_other ? "Lainnya ({$this->custom_type_other})" : 'Lainnya',
             default => ucfirst(str_replace('_', ' ', $this->custom_type ?? '-')),
         };

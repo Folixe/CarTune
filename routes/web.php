@@ -13,8 +13,10 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\ShopClosureController as AdminShopClosureController;
 use App\Http\Controllers\Admin\VehicleTypeController as AdminVehicleTypeController;
+use App\Http\Controllers\Admin\WorkshopController as AdminWorkshopController;
 use App\Http\Controllers\Admin\WorkshopSlotController as AdminWorkshopSlotController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -22,6 +24,9 @@ use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CustomRequestController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InventoryCartController;
+use App\Http\Controllers\InventoryCheckoutController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderQuoteController;
 use App\Http\Controllers\PaymentController;
@@ -33,6 +38,10 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Auth (Phase 1)
 Route::middleware('guest')->group(function () {
+    Route::post('/auth/google/{intent}', [GoogleAuthController::class, 'redirect'])
+        ->whereIn('intent', ['register', 'login'])->middleware('throttle:10,1')->name('google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
+        ->middleware('throttle:20,1')->name('google.callback');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
     Route::view('/forgot-password', 'auth.password-recovery')->name('password.request');
@@ -73,6 +82,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/payment/{order}', [PaymentController::class, 'show'])->name('payment.show');
     Route::patch('/payment/{order}/method', [PaymentController::class, 'switchMethod'])->name('payment.method');
     Route::post('/payment/{order}/proof', [PaymentController::class, 'uploadProof'])->name('payment.proof');
+});
+
+// Inventory (Barang): public catalog, customer-only cart & pickup checkout
+Route::get('/barang', [InventoryController::class, 'index'])->name('inventory.index');
+Route::prefix('barang')->name('inventory.')->middleware(['auth', 'role:pembeli'])->group(function () {
+    Route::get('/keranjang', [InventoryCartController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang', [InventoryCartController::class, 'store'])->name('cart.store');
+    Route::patch('/keranjang/{cartItem}', [InventoryCartController::class, 'update'])->whereNumber('cartItem')->name('cart.update');
+    Route::delete('/keranjang/{cartItem}', [InventoryCartController::class, 'destroy'])->whereNumber('cartItem')->name('cart.destroy');
+    Route::get('/checkout', [InventoryCheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [InventoryCheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 });
 
 // Customer Area (Dashboard & Profile)
@@ -125,6 +145,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::post('products/{product}/images/{image}/set-primary', [AdminProductController::class, 'setPrimaryImage'])->name('products.images.set-primary');
     Route::delete('product-images/{image}', [AdminProductController::class, 'deleteImage'])->name('products.images.destroy');
     Route::resource('products', AdminProductController::class);
+
+    // Inventory pickup workshops (Bengkel)
+    Route::patch('workshops/{workshop}/toggle', [AdminWorkshopController::class, 'toggleActive'])->name('workshops.toggle');
+    Route::resource('workshops', AdminWorkshopController::class)->except('show');
 
     Route::patch('services/{service}/toggle', [AdminServiceController::class, 'toggleActive'])->name('services.toggle');
     Route::resource('services', AdminServiceController::class)->except('show');

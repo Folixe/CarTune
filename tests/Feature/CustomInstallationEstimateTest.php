@@ -56,7 +56,7 @@ class CustomInstallationEstimateTest extends TestCase
             ->assertJsonPath('estimate.labor_low', 850000)
             ->assertJsonPath('estimate.low', 850000)
             ->assertJsonPath('estimate.high', 1287500)
-            ->assertJsonPath('estimate.duration_minutes', 270);
+            ->assertJsonMissingPath('estimate.duration_minutes');
 
         $this->assertDatabaseCount('orders', 0);
 
@@ -162,5 +162,47 @@ class CustomInstallationEstimateTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']))
             ->postJson('/custom-request/estimasi-pemasangan', $this->requestData())
             ->assertForbidden();
+    }
+
+    public function test_expanded_custom_options_and_services_customizer_studio_work(): void
+    {
+        $this->get('/services')
+            ->assertOk()
+            ->assertSee('STUDIO KUSTOMISASI')
+            ->assertSee('Tuning DSP & RTA')
+            ->assertSee('Kamera 360 & Ambient');
+
+        $this->actingAs(User::factory()->create());
+
+        $input = array_replace($this->requestData(), [
+            'custom_type' => 'aksesori_kamera',
+            'install_supplies_own' => '0',
+            'install_component_tier' => 'mid',
+            'install_sound_character' => 'sq',
+            'install_speaker_pairs' => 0,
+            'install_subwoofer_count' => 0,
+            'install_has_amplifier' => '0',
+            'install_has_camera_360' => '1',
+            'install_has_dashcam' => '1',
+            'install_has_ambient_light' => '1',
+            'install_damping_scope' => 'floor_roof',
+            'install_interior_design' => 'pilar_3way',
+        ]);
+
+        $preview = $this->postJson('/custom-request/estimasi-pemasangan', $input)
+            ->assertOk()
+            ->assertJsonPath('estimate.kind', 'tariff')
+            ->assertJsonPath('estimate.spec.sound_character', 'sq')
+            ->assertJsonPath('estimate.spec.has_camera_360', true)
+            ->assertJsonPath('estimate.spec.has_dashcam', true)
+            ->assertJsonPath('estimate.spec.has_ambient_light', true);
+
+        $this->post('/custom-request', $input + ['install_estimate_token' => $preview->json('token')])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $order = Order::latest('id')->firstOrFail();
+        $this->assertSame('aksesori_kamera', $order->customDetail->custom_type);
+        $this->assertSame($preview->json('estimate'), $order->customDetail->install_estimate);
     }
 }

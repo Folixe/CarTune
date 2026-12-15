@@ -21,6 +21,16 @@
         </select>
         @error('category_id')<p class="mt-1 text-xs text-rose-400">{{ $message }}</p>@enderror
     </div>
+    <div>
+        <label for="workshop_id" class="block text-sm mb-1 text-zinc-400">Bengkel Pengambilan</label>
+        <select id="workshop_id" name="workshop_id" class="{{ $in }}">
+            <option value="">Belum ditentukan (tidak tampil di katalog barang)</option>
+            @foreach ($workshops as $workshop)
+                <option value="{{ $workshop->id }}" @selected(old('workshop_id', $product->workshop_id ?? '') == $workshop->id)>{{ $workshop->name }}{{ $workshop->is_active ? '' : ' (nonaktif)' }}</option>
+            @endforeach
+        </select>
+        @error('workshop_id')<p class="mt-1 text-xs text-rose-400">{{ $message }}</p>@enderror
+    </div>
     <div class="grid gap-5 sm:grid-cols-2">
         <div>
             <label for="price" class="block text-sm mb-1 text-zinc-400">Harga (Rp) *</label>

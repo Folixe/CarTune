@@ -283,6 +283,16 @@
                 </div>
             </a>
 
+            {{-- Barang (Inventory) --}}
+            <a href="{{ route('inventory.index') }}"
+                title="Barang Ambil di Bengkel"
+                class="cust-nav-item {{ request()->routeIs('inventory.index') ? 'active bg-amber-500/15 text-amber-400 font-semibold' : '' }}">
+                <div class="flex items-center gap-2.5">
+                    <span class="cust-nav-code">BR</span>
+                    <span>Barang</span>
+                </div>
+            </a>
+
             {{-- Custom Request --}}
             <a href="{{ route('custom-request.create') }}"
                 title="Ajukan Modifikasi / Custom Request"
@@ -317,6 +327,20 @@
                 @if ($cartCount = auth()->user()->cart?->totalQuantity())
                     <span style="background-color: #D2FF28; color: #111111; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 9999px;">
                         {{ $cartCount }}
+                    </span>
+                @endif
+            </a>
+
+            {{-- Inventory Cart --}}
+            <a href="{{ route('inventory.cart.index') }}"
+                class="cust-nav-item {{ request()->routeIs('inventory.cart.*') || request()->routeIs('inventory.checkout.*') ? 'active bg-amber-500/15 text-amber-400 font-semibold' : '' }}">
+                <div class="flex items-center gap-2.5">
+                    <span class="cust-nav-code">KB</span>
+                    <span>Keranjang Barang</span>
+                </div>
+                @if ($productCartCount = auth()->user()->productCartItems()->sum('quantity'))
+                    <span style="background-color: #D2FF28; color: #111111; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 9999px;">
+                        {{ $productCartCount }}
                     </span>
                 @endif
             </a>

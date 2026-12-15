@@ -481,7 +481,7 @@
     $weekEndStr = $weekEnd->toDateString();
 
     $weekBookings = \App\Models\WorkshopBooking::query()
-        ->where('status', '!=', 'cancelled')
+        ->active()
         ->where(function ($q) use ($weekStartStr, $weekEndStr) {
             $q->where(function ($sub) use ($weekStartStr, $weekEndStr) {
                 $sub->whereNotNull('start_date')
@@ -776,8 +776,29 @@
         </div>
     </div>
 
-    {{-- Preserved Custom Slot Overrides & Ongoing Jobs Table --}}
-    @if ($slots->isNotEmpty() || $calendarDays->isNotEmpty())
+    <section class="sca-card sca-slots-section" aria-labelledby="active-workshop-title">
+        <h3 id="active-workshop-title" class="sca-card-title">Pekerjaan Workshop Aktif</h3>
+        <p class="sca-page-subtitle">Menampilkan tanggal yang memiliki pekerjaan workshop aktif. Periode 14 hari sejak tanggal yang dipilih.</p>
+        @forelse ($calendarDays as $day)
+            <div class="mt-4 border-t border-stone-200 pt-3">
+                <h4 class="font-semibold">{{ $day['day_name'] }}, {{ $day['date_formatted'] }}</h4>
+                <ul class="mt-2 space-y-2 text-sm">
+                    @foreach ($day['active_bookings'] as $job)
+                        <li class="flex flex-wrap justify-between gap-2">
+                            <span><strong>{{ $job['order_number'] }}</strong> &middot; {{ $job['service_name'] }} &middot; {{ $job['customer_name'] }}</span>
+                            <span>{{ $job['day_progress'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @empty
+            <p class="mt-4 font-semibold">Belum Ada Pekerjaan Workshop</p>
+            <p class="sca-page-subtitle">Tidak ada pekerjaan workshop aktif pada periode ini.</p>
+        @endforelse
+    </section>
+
+    {{-- Custom slot overrides --}}
+    @if ($slots->isNotEmpty())
         <div class="sca-card sca-slots-section">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
                 <div>

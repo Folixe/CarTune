@@ -10,13 +10,25 @@ class CustomInstallationEstimator
         'custom_interior',
         'soundproofing',
         'instalasi_perangkat',
+        'tuning_dsp',
+        'aksesori_kamera',
+    ];
+
+    public const SOUND_CHARACTERS = [
+        'balanced' => 'Seimbang / Harian (Daily Balanced)',
+        'sq' => 'SQ — Detail & Panggung Suara (Sound Quality)',
+        'sql' => 'SQL — Jernih & Bertenaga (Sound Quality Loud)',
+        'spl' => 'SPL — Bass Maksimal & Kompetisi',
     ];
 
     public const DAMPING_SCOPES = [
         'none' => 'Tanpa peredam',
         '2_doors' => '2 pintu depan',
         '4_doors' => '4 pintu',
+        'hood_firewall' => 'Kap mesin & firewall (anti panas/mesin)',
+        'floor_roof' => 'Lantai & plafon kabin (anti hujan & ban)',
         'full_cabin' => 'Full kabin (4 pintu + bagasi)',
+        'ultra_full' => 'Full bodi total (4 pintu + lantai + plafon + bagasi)',
     ];
 
     public const COMPONENT_TIERS = [
@@ -27,9 +39,12 @@ class CustomInstallationEstimator
 
     public const INTERIOR_DESIGNS = [
         'none' => 'Standar OEM (tanpa ubahan interior)',
-        'pilar_tweeter' => 'Custom Pilar Tweeter (A-Pillar)',
+        'pilar_tweeter' => 'Custom Pilar Tweeter (A-Pillar 2-Way)',
+        'pilar_3way' => 'Custom Pilar 3-Way (Tweeter + Midrange)',
         'door_pod' => 'Custom Door Pod / Panel Pintu',
-        'cosmetic_trunk' => 'Kosmetik Bagasi Full Custom (LED / Vinil)',
+        'underseat_rack' => 'Rak Amplifier & DSP Tersembunyi (Kolong / Jok)',
+        'console_box' => 'Custom Center Console / Armrest Box',
+        'cosmetic_trunk' => 'Kosmetik Bagasi Full Custom (LED / Akrilik / Vinil)',
     ];
 
     /**
@@ -42,11 +57,16 @@ class CustomInstallationEstimator
         return [
             'install_supplies_own' => ['required', 'boolean'],
             'install_component_tier' => ['nullable', 'in:'.implode(',', array_keys(self::COMPONENT_TIERS))],
+            'install_sound_character' => ['nullable', 'in:'.implode(',', array_keys(self::SOUND_CHARACTERS))],
             'install_speaker_pairs' => ['required', 'integer', 'between:0,4'],
             'install_subwoofer_count' => ['required', 'integer', 'between:0,2'],
             'install_has_amplifier' => ['nullable', 'boolean'],
             'install_has_head_unit' => ['nullable', 'boolean'],
             'install_has_dsp' => ['nullable', 'boolean'],
+            'install_has_camera_360' => ['nullable', 'boolean'],
+            'install_has_dashcam' => ['nullable', 'boolean'],
+            'install_has_ambient_light' => ['nullable', 'boolean'],
+            'install_is_3way' => ['nullable', 'boolean'],
             'install_damping_scope' => ['required', 'in:'.implode(',', array_keys(self::DAMPING_SCOPES))],
             'install_area_m2' => ['nullable', 'numeric', 'between:0.5,25'],
             'install_interior_design' => ['nullable', 'in:'.implode(',', array_keys(self::INTERIOR_DESIGNS))],
@@ -72,11 +92,16 @@ class CustomInstallationEstimator
             'vehicle_type' => (string) ($input['vehicle_type'] ?? 'mobil_pribadi'),
             'supplies_own' => (bool) ($input['install_supplies_own'] ?? false),
             'component_tier' => (string) ($input['install_component_tier'] ?? 'mid'),
+            'sound_character' => (string) ($input['install_sound_character'] ?? 'balanced'),
             'speaker_pairs' => (int) ($input['install_speaker_pairs'] ?? 0),
             'subwoofer_count' => (int) ($input['install_subwoofer_count'] ?? 0),
             'has_amplifier' => (bool) ($input['install_has_amplifier'] ?? false),
             'has_head_unit' => (bool) ($input['install_has_head_unit'] ?? false),
             'has_dsp' => (bool) ($input['install_has_dsp'] ?? false),
+            'has_camera_360' => (bool) ($input['install_has_camera_360'] ?? false),
+            'has_dashcam' => (bool) ($input['install_has_dashcam'] ?? false),
+            'has_ambient_light' => (bool) ($input['install_has_ambient_light'] ?? false),
+            'is_3way' => (bool) ($input['install_is_3way'] ?? false),
             'damping_scope' => (string) ($input['install_damping_scope'] ?? 'none'),
             'area_m2' => isset($input['install_area_m2']) && $input['install_area_m2'] !== '' ? (float) $input['install_area_m2'] : null,
             'interior_design' => $interior,
@@ -84,7 +109,7 @@ class CustomInstallationEstimator
     }
 
     /**
-     * Calculate recommended goods + custom installation price range and duration.
+     * Calculate recommended goods + custom installation price range.
      *
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
@@ -94,7 +119,6 @@ class CustomInstallationEstimator
         $spec = self::specifications($input);
         $laborLines = [];
         $goodsLines = [];
-        $durationMinutes = 0;
 
         $tier = $spec['component_tier'];
         $tierPrices = $this->componentPriceTable($tier);
@@ -107,7 +131,6 @@ class CustomInstallationEstimator
                 'low' => $base,
                 'high' => (int) round($base * 1.15),
             ];
-            $durationMinutes += 90 * $pairs;
 
             if (! $spec['supplies_own']) {
                 $goodsLines[] = [
@@ -125,7 +148,6 @@ class CustomInstallationEstimator
                 'low' => 450000 + $extraSub,
                 'high' => 550000 + $extraSub,
             ];
-            $durationMinutes += 180 + (($spec['subwoofer_count'] - 1) * 45);
         } elseif ($spec['subwoofer_count'] > 0) {
             $subs = $spec['subwoofer_count'];
             $laborLines[] = [
@@ -133,14 +155,12 @@ class CustomInstallationEstimator
                 'low' => 250000 * $subs,
                 'high' => 325000 * $subs,
             ];
-            $durationMinutes += 90 * $subs;
         } elseif ($spec['has_amplifier']) {
             $laborLines[] = [
                 'name' => 'Instalasi power amplifier & penarikan kabel aki',
                 'low' => 250000,
                 'high' => 350000,
             ];
-            $durationMinutes += 120;
         }
 
         if (! $spec['supplies_own'] && $spec['subwoofer_count'] > 0) {
@@ -166,7 +186,6 @@ class CustomInstallationEstimator
                 'low' => 200000,
                 'high' => 300000,
             ];
-            $durationMinutes += 60;
 
             if (! $spec['supplies_own']) {
                 $goodsLines[] = [
@@ -183,13 +202,76 @@ class CustomInstallationEstimator
                 'low' => 750000,
                 'high' => 950000,
             ];
-            $durationMinutes += 120;
 
             if (! $spec['supplies_own']) {
                 $goodsLines[] = [
                     'name' => 'Perangkat processor / DSP ('.self::COMPONENT_TIERS[$tier].')',
                     'low' => $tierPrices['dsp'][0],
                     'high' => $tierPrices['dsp'][1],
+                ];
+            }
+        }
+
+        if ($spec['is_3way']) {
+            $laborLines[] = [
+                'name' => 'Setup sistem speaker 3-Way aktif (midrange + tweeter + crossover)',
+                'low' => 350000,
+                'high' => 550000,
+            ];
+
+            if (! $spec['supplies_own']) {
+                $goodsLines[] = [
+                    'name' => 'Paket midrange 3-way tambahan ('.self::COMPONENT_TIERS[$tier].')',
+                    'low' => $tierPrices['midrange'][0],
+                    'high' => $tierPrices['midrange'][1],
+                ];
+            }
+        }
+
+        if ($spec['has_camera_360']) {
+            $laborLines[] = [
+                'name' => 'Instalasi & kalibrasi kamera 360° Bird-View',
+                'low' => 450000,
+                'high' => 700000,
+            ];
+
+            if (! $spec['supplies_own']) {
+                $goodsLines[] = [
+                    'name' => 'Modul & 4 kamera 360° HD ('.self::COMPONENT_TIERS[$tier].')',
+                    'low' => $tierPrices['camera_360'][0],
+                    'high' => $tierPrices['camera_360'][1],
+                ];
+            }
+        }
+
+        if ($spec['has_dashcam']) {
+            $laborLines[] = [
+                'name' => 'Instalasi dashcam depan & belakang (kabel hardwire rapi)',
+                'low' => 175000,
+                'high' => 275000,
+            ];
+
+            if (! $spec['supplies_own']) {
+                $goodsLines[] = [
+                    'name' => 'Perangkat dashcam dual-channel ('.self::COMPONENT_TIERS[$tier].')',
+                    'low' => $tierPrices['dashcam'][0],
+                    'high' => $tierPrices['dashcam'][1],
+                ];
+            }
+        }
+
+        if ($spec['has_ambient_light']) {
+            $laborLines[] = [
+                'name' => 'Instalasi ambient light RGB kabin & door trim',
+                'low' => 300000,
+                'high' => 500000,
+            ];
+
+            if (! $spec['supplies_own']) {
+                $goodsLines[] = [
+                    'name' => 'Kit ambient light RGB akrilik/fiber optic',
+                    'low' => $tierPrices['ambient_light'][0],
+                    'high' => $tierPrices['ambient_light'][1],
                 ];
             }
         }
@@ -204,7 +286,6 @@ class CustomInstallationEstimator
                     'low' => $laborLow,
                     'high' => $laborHigh,
                 ];
-                $durationMinutes += (int) round($area * 60);
 
                 if (! $spec['supplies_own']) {
                     // Based on CatalogSeeder: Butyl damping 10 sheets (50x40cm = 2 m2) = Rp375.000 (~Rp187.500/m2)
@@ -215,18 +296,20 @@ class CustomInstallationEstimator
                     ];
                 }
             } else {
-                [$dampingName, $dampingLow, $dampingHigh, $dampingMins, $matLow, $matHigh] = match ($spec['damping_scope']) {
-                    '2_doors' => ['Pemasangan peredam kabin (2 pintu depan)', 450000, 550000, 150, 180000, 260000],
-                    '4_doors' => ['Pemasangan peredam kabin (4 pintu)', 700000, 850000, 240, 350000, 480000],
-                    'full_cabin' => ['Pemasangan peredam kabin (full 4 pintu + bagasi)', 900000, 1150000, 300, 525000, 750000],
-                    default => ['Pemasangan peredam kabin', 450000, 900000, 180, 180000, 500000],
+                [$dampingName, $dampingLow, $dampingHigh, $matLow, $matHigh] = match ($spec['damping_scope']) {
+                    '2_doors' => ['Pemasangan peredam kabin (2 pintu depan)', 450000, 550000, 180000, 260000],
+                    '4_doors' => ['Pemasangan peredam kabin (4 pintu)', 700000, 850000, 350000, 480000],
+                    'hood_firewall' => ['Pemasangan peredam kap mesin & firewall', 400000, 600000, 250000, 400000],
+                    'floor_roof' => ['Pemasangan peredam lantai & plafon kabin', 950000, 1300000, 600000, 880000],
+                    'full_cabin' => ['Pemasangan peredam kabin (full 4 pintu + bagasi)', 900000, 1150000, 525000, 750000],
+                    'ultra_full' => ['Pemasangan peredam full bodi total (pintu, lantai, plafon, bagasi)', 1650000, 2200000, 1100000, 1550000],
+                    default => ['Pemasangan peredam kabin', 450000, 900000, 180000, 500000],
                 };
                 $laborLines[] = [
                     'name' => $dampingName,
                     'low' => $dampingLow,
                     'high' => $dampingHigh,
                 ];
-                $durationMinutes += $dampingMins;
 
                 if (! $spec['supplies_own']) {
                     $goodsLines[] = [
@@ -239,18 +322,20 @@ class CustomInstallationEstimator
         }
 
         if ($spec['interior_design'] !== 'none') {
-            [$designName, $designLow, $designHigh, $designMins] = match ($spec['interior_design']) {
-                'pilar_tweeter' => ['Fabrikasi custom pilar tweeter (A-Pillar)', 500000, 900000, 180],
-                'door_pod' => ['Fabrikasi custom door pod / panel pintu', 750000, 1350000, 240],
-                'cosmetic_trunk' => ['Fabrikasi kosmetik bagasi full custom (LED / vinil)', 1500000, 3000000, 420],
-                default => ['Fabrikasi desain interior custom', 500000, 1200000, 240],
+            [$designName, $designLow, $designHigh] = match ($spec['interior_design']) {
+                'pilar_tweeter' => ['Fabrikasi custom pilar tweeter (A-Pillar 2-Way)', 500000, 900000],
+                'pilar_3way' => ['Fabrikasi custom pilar 3-Way (Tweeter + Midrange)', 850000, 1450000],
+                'door_pod' => ['Fabrikasi custom door pod / panel pintu', 750000, 1350000],
+                'underseat_rack' => ['Fabrikasi rak amplifier & DSP tersembunyi', 450000, 800000],
+                'console_box' => ['Fabrikasi custom center console / armrest box', 900000, 1600000],
+                'cosmetic_trunk' => ['Fabrikasi kosmetik bagasi full custom (LED / vinil)', 1500000, 3000000],
+                default => ['Fabrikasi desain interior custom', 500000, 1200000],
             };
             $laborLines[] = [
                 'name' => $designName,
                 'low' => $designLow,
                 'high' => $designHigh,
             ];
-            $durationMinutes += $designMins;
         }
 
         if ($laborLines === []) {
@@ -279,7 +364,6 @@ class CustomInstallationEstimator
                 'low' => (int) round($baseLow * 0.15, -3),
                 'high' => (int) round($baseHigh * 0.25, -3),
             ];
-            $durationMinutes = (int) round($durationMinutes * 1.2);
         }
 
         $laborLow = array_sum(array_column($laborLines, 'low'));
@@ -312,7 +396,6 @@ class CustomInstallationEstimator
             'low' => $low,
             'point' => $point,
             'high' => $high,
-            'duration_minutes' => $durationMinutes,
             'note' => $ownershipNote.$vehicleNote.' Harga resmi ditetapkan admin lewat penawaran sebelum pembayaran.',
         ];
     }
@@ -331,6 +414,10 @@ class CustomInstallationEstimator
                 'amplifier' => [1200000, 1700000],
                 'head_unit' => [1500000, 2200000],
                 'dsp' => [1800000, 2500000],
+                'midrange' => [450000, 750000],
+                'camera_360' => [1200000, 1650000],
+                'dashcam' => [650000, 950000],
+                'ambient_light' => [450000, 700000],
             ],
             'high' => [
                 'speaker' => [1500000, 2500000],
@@ -338,6 +425,10 @@ class CustomInstallationEstimator
                 'amplifier' => [2800000, 4500000],
                 'head_unit' => [4000000, 6500000],
                 'dsp' => [4500000, 7000000],
+                'midrange' => [1400000, 2200000],
+                'camera_360' => [2800000, 4200000],
+                'dashcam' => [1600000, 2600000],
+                'ambient_light' => [1100000, 1750000],
             ],
             default => [
                 'speaker' => [850000, 1250000],
@@ -345,6 +436,10 @@ class CustomInstallationEstimator
                 'amplifier' => [2100000, 2450000],
                 'head_unit' => [2750000, 3400000],
                 'dsp' => [3200000, 3800000],
+                'midrange' => [850000, 1300000],
+                'camera_360' => [1850000, 2550000],
+                'dashcam' => [1050000, 1550000],
+                'ambient_light' => [700000, 1050000],
             ],
         };
     }

@@ -77,7 +77,9 @@ document.addEventListener('DOMContentLoaded', function () {
     @if (session('status'))
         window.showToast(@json(session('status')), 'info');
     @endif
-    @if ($errors->any())
+    @if ($errors->has('google'))
+        window.showToast(@json($errors->first('google')), 'error');
+    @elseif ($errors->any())
         window.showToast(@json('Terdapat kesalahan input pada form (' . $errors->first() . ').'), 'error');
     @endif
 });

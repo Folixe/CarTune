@@ -32,69 +32,29 @@
         gap: 1.25rem;
     }
 
-    /* Welcome Hero Card */
-    .cd-hero {
-        background-color: #0F100D;
-        background-image: linear-gradient(95deg, rgba(10, 12, 9, .97), rgba(10, 12, 9, .91) 42%, rgba(10, 12, 9, .48)), url("{{ asset('images/services/pemasangan-head-unit.webp') }}");
-        background-position: center, right center;
+    .cd-greeting { font-size: clamp(1.4rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.2; overflow-wrap: anywhere; }
+    .cd-hero { border-radius: 18px; overflow: hidden; background: #10120E; color: white; position: relative; }
+    .cd-hero-slide {
+        padding: clamp(1.35rem, 4vw, 3rem);
+        padding-bottom: 4.6rem;
+        min-height: 16rem;
+        background-image: linear-gradient(90deg, #10120E 2%, rgba(16,18,14,.91) 32%, rgba(16,18,14,.28) 85%), var(--photo);
         background-size: cover;
-        border-radius: 16px;
-        padding: 1.75rem 1.85rem;
-        color: #FFFFFF;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 1.25rem;
+        background-position: center, center 55%;
     }
-    @media (min-width: 768px) {
-        .cd-hero {
-            flex-direction: row;
-            align-items: center;
-            padding: 2rem 2.25rem;
-        }
-    }
-    .cd-hero-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        background-color: #232815;
-        border: 1px solid rgba(210, 255, 40, 0.22);
-        border-radius: 9999px;
-        padding: 0.3rem 0.75rem;
-        font-size: 9px;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: #D2FF28;
-    }
-    .cd-hero-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 9999px;
-        background-color: #D2FF28;
-        display: inline-block;
-    }
-    .cd-hero-title {
-        margin-top: 0.75rem;
-        font-size: clamp(1.45rem, 2.3vw, 1.9rem);
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        color: #FFFFFF;
-        line-height: 1.2;
-    }
-    .cd-hero-sub {
-        margin-top: 0.4rem;
-        font-size: 12px;
-        color: #D5D6D0;
-        line-height: 1.5;
-        max-width: 620px;
-    }
-    .cd-hero-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.75rem;
-        flex-shrink: 0;
+    .cd-hero-title { font-size: clamp(1.9rem, 4vw, 3.4rem); font-weight: 800; letter-spacing: -.05em; line-height: 1.05; max-width: 14ch; }
+    .cd-hero-sub { color: #E1E3DB; max-width: 36ch; font-size: .88rem; line-height: 1.55; margin: .7rem 0 1rem; }
+    .cd-hero-controls { position: absolute; bottom: .9rem; left: clamp(1.35rem, 4vw, 3rem); display: flex; gap: .5rem; align-items: center; }
+    .cd-hero-controls button { height: 32px; width: 32px; border: 1px solid #777A70; background: #141610; border-radius: 50%; cursor: pointer; }
+    .cd-hero-controls button:hover { color: #D2FF28; border-color: #D2FF28; }
+    .cd-slide-number { font: 600 .75rem monospace; color: #D2FF28; }
+    .cd-order-filter { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .8rem 0; font-size: .8rem; }
+    .cd-order-filter select { background: #F4F5ED; border: 1px solid #C8CCBB; border-radius: .5rem; padding: .4rem .65rem; color: #24271D; }
+    .cd-wrap [hidden] { display: none !important; }
+    .cd-wrap :is(button, a, select):focus-visible { outline: 3px solid #839F19; outline-offset: 2px; }
+    @media (prefers-reduced-motion: no-preference) {
+        .cd-hero-slide:not([hidden]) { animation: cd-reveal .22s ease-out; }
+        @keyframes cd-reveal { from { opacity: .65; } to { opacity: 1; } }
     }
     .cd-btn-lime {
         display: inline-flex;
@@ -432,29 +392,29 @@
 <div class="cd-wrap">
     <span class="sr-only">Area Pembeli CarTune SCA</span>
 
-    {{-- 1. Welcome Hero Card --}}
-    <div class="cd-hero">
-        <div>
-            <span class="cd-hero-badge">
-                <span class="cd-hero-dot"></span>
-                AREA PELANGGAN SCA AUDIO
-            </span>
-            <h1 class="cd-hero-title">
-                Selamat Datang, {{ $user->name }}!
-            </h1>
-            <p class="cd-hero-sub">
-                Kelola pemesanan layanan audio mobil Anda, pantau status pembayaran, dan lihat jadwal workshop.
-            </p>
+    <h1 class="cd-greeting">Halo, {{ $user->name }}.</h1>
+    @php
+        $highlights = [
+            ['Layanan workshop', 'Pilih instalasi speaker, head unit, atau tuning untuk mobil Anda.', 'Pilih layanan', 'services.index', 'pemasangan-head-unit.webp'],
+            ['Rancang audio custom', 'Tentukan komponen, kebutuhan instalasi, dan anggaran Anda.', 'Buat custom request', 'custom-request.create', 'pembuatan-custom-box-panel.webp'],
+            ['Galeri workshop', 'Lihat hasil pemasangan sebagai referensi untuk mobil Anda.', 'Jelajahi galeri', 'gallery.index', 'instalasi-subwoofer-amplifier.webp'],
+        ];
+    @endphp
+    <section class="cd-hero" aria-label="Jelajahi workshop">
+        @foreach ($highlights as [$title, $description, $action, $route, $photo])
+            <div class="cd-hero-slide" style="--photo: url('{{ asset('images/services/'.$photo) }}')" @if (!$loop->first) hidden @endif>
+                <h2 class="cd-hero-title">{{ $title }}</h2>
+                <p class="cd-hero-sub">{{ $description }}</p>
+                <a class="cd-btn-lime" href="{{ route($route) }}">{{ $action }} &rarr;</a>
+            </div>
+        @endforeach
+        <div class="cd-hero-controls" hidden>
+            <button type="button" data-direction="-1" aria-label="Slide sebelumnya">&larr;</button>
+            <span class="cd-slide-number" aria-hidden="true">1 / {{ count($highlights) }}</span>
+            <button type="button" data-direction="1" aria-label="Slide berikutnya">&rarr;</button>
+            <span class="sr-only" aria-live="polite" id="cd-slide-announcement"></span>
         </div>
-        <div class="cd-hero-actions">
-            <a href="{{ route('services.index') }}" class="cd-btn-lime">
-                Layanan Bengkel &rarr;
-            </a>
-            <a href="{{ route('gallery.index') }}" class="cd-btn-dark">
-                Galeri Workshop
-            </a>
-        </div>
-    </div>
+    </section>
 
     {{-- 2. Stats Cards Grid --}}
     <div class="cd-stats-grid">
@@ -559,6 +519,16 @@
                 </div>
             </div>
         @else
+            <label class="cd-order-filter" hidden>
+                Filter pesanan terbaru
+                <select id="cd-order-status">
+                    <option value="">Semua status</option>
+                    @foreach ($recentOrders->unique('status_label') as $recentOrder)
+                        <option value="{{ $recentOrder->status_label }}">{{ $recentOrder->status_label }}</option>
+                    @endforeach
+                </select>
+                <span aria-live="polite" id="cd-order-count">{{ $recentOrders->count() }} pesanan</span>
+            </label>
             {{-- Desktop Table View --}}
             <div class="hidden md:block cd-table-wrap">
                 <table class="cd-table">
@@ -583,7 +553,7 @@
                                 };
                                 $paymentStatusLabel = $order->payment
                                     ? $order->payment->status_label
-                                    : ($order->isCustom() ? 'Belum Ditentukan' : 'Menunggu Pembayaran');
+                                    : ($order->isCustom() ? 'Belum Ditentukan' : ($order->isProductOrder() ? 'Bayar di Bengkel' : 'Menunggu Pembayaran'));
                                 $paymentStatusColor = 'cd-status-muted';
                                 if ($order->payment) {
                                     $paymentStatusColor = match($order->payment->payment_status) {
@@ -594,7 +564,7 @@
                                     };
                                 }
                             @endphp
-                            <tr>
+                            <tr data-order-status="{{ $order->status_label }}">
                                 <td class="cd-order-num">
                                     {{ $order->order_number }}
                                 </td>
@@ -648,7 +618,7 @@
             {{-- Mobile Cards View --}}
             <div class="block md:hidden space-y-3">
                 @foreach ($recentOrders as $order)
-                    <div style="border: 1px solid #E6E7DF; border-radius: 12px; padding: 0.9rem; background: #FAFAF7; font-size: 11.5px;">
+                    <div data-order-status="{{ $order->status_label }}" style="border: 1px solid #E6E7DF; border-radius: 12px; padding: 0.9rem; background: #FAFAF7; font-size: 11.5px;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #EAEAE2; padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
                             <div>
                                 <div style="font-weight: 800; color: #141414;">{{ $order->order_number }}</div>
@@ -669,7 +639,7 @@
                         <div style="display: flex; justify-content: space-between; margin-bottom: 0.65rem;">
                             <span style="color: #787870;">Pembayaran:</span>
                             <span style="font-weight: 700; color: #2563EB;">
-                                {{ $order->payment ? $order->payment->status_label : ($order->isCustom() ? 'Belum Ditentukan' : 'Menunggu Pembayaran') }}
+                                {{ $order->payment ? $order->payment->status_label : ($order->isCustom() ? 'Belum Ditentukan' : ($order->isProductOrder() ? 'Bayar di Bengkel' : 'Menunggu Pembayaran')) }}
                             </span>
                         </div>
                         <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
@@ -707,4 +677,36 @@
         </div>
     </div>
 </div>
+<script>
+    (() => {
+        const hero = document.querySelector('.cd-hero');
+        const slides = [...hero.querySelectorAll('.cd-hero-slide')];
+        const controls = hero.querySelector('.cd-hero-controls');
+        let current = 0;
+        controls.hidden = false;
+        controls.addEventListener('click', event => {
+            const button = event.target.closest('button[data-direction]');
+            if (!button) return;
+            slides[current].hidden = true;
+            current = (current + Number(button.dataset.direction) + slides.length) % slides.length;
+            slides[current].hidden = false;
+            const position = (current + 1) + ' / ' + slides.length;
+            controls.querySelector('.cd-slide-number').textContent = position;
+            document.getElementById('cd-slide-announcement').textContent =
+                position + ', ' + slides[current].querySelector('h2').textContent;
+        });
+
+        const filter = document.getElementById('cd-order-status');
+        if (!filter) return;
+        filter.closest('label').hidden = false;
+        filter.addEventListener('change', () => {
+            const panel = filter.closest('.cd-orders-card');
+            panel.querySelectorAll('[data-order-status]').forEach(row => {
+                row.hidden = filter.value !== '' && row.dataset.orderStatus !== filter.value;
+            });
+            const count = panel.querySelectorAll('tbody tr:not([hidden])').length;
+            document.getElementById('cd-order-count').textContent = count + ' pesanan';
+        });
+    })();
+</script>
 @endsection

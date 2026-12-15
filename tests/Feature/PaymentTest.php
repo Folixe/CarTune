@@ -3,14 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\BankAccount;
-use App\Models\Category;
 use App\Models\Order;
 use App\Models\Payment;
-use App\Models\Product;
+use App\Models\Service;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class PaymentTest extends TestCase
@@ -30,6 +31,7 @@ class PaymentTest extends TestCase
     private function fakeImage(string $filename, string $format = 'png'): UploadedFile
     {
         $pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
         return UploadedFile::fake()->createWithContent($filename, base64_decode($pngBase64));
     }
 
@@ -55,7 +57,7 @@ class PaymentTest extends TestCase
             'requires_shipping' => false,
         ]);
 
-        $payment = new Payment();
+        $payment = new Payment;
         $payment->order_id = $order->id;
         $payment->payment_method = $method;
         $payment->payment_status = 'pending';
@@ -63,6 +65,30 @@ class PaymentTest extends TestCase
         $payment->save();
 
         return $order;
+    }
+
+    /**
+     * Add a fixed-price service to the user's service cart (the only item type it accepts).
+     */
+    private function addServiceToCart(User $user, float $price, string $name): Service
+    {
+        $service = Service::create([
+            'name' => $name,
+            'slug' => Str::slug($name),
+            'price' => $price,
+            'pricing_type' => 'fixed',
+            'duration_days_min' => 1,
+            'duration_days_max' => 1,
+            'daily_capacity' => 3,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)->post(route('cart.add-service'), [
+            'service_id' => $service->id,
+            'quantity' => 1,
+        ])->assertRedirect(route('cart.index'));
+
+        return $service;
     }
 
     /* -------------------------------------------------------------------------
@@ -73,23 +99,10 @@ class PaymentTest extends TestCase
     {
         $user = $this->customer();
         $this->createBankAccount('BCA', '1234567890');
-
-        $cat = Category::create(['name' => 'Speaker', 'slug' => 'speaker']);
-        $product = Product::create([
-            'category_id' => $cat->id,
-            'name' => 'Tweeter SCA',
-            'slug' => 'tweeter-sca',
-            'price' => 500000,
-            'stock' => 5,
-            'is_active' => true,
-        ]);
-
-        $this->actingAs($user)->post('/cart/add-product', [
-            'product_id' => $product->id,
-            'quantity' => 1,
-        ])->assertRedirect();
+        $this->addServiceToCart($user, 500000, 'Pemasangan Tweeter SCA');
 
         $response = $this->actingAs($user)->post('/checkout', [
+            'booking_start_date' => now()->addDay()->toDateString(),
             'payment_method' => 'transfer',
             'shipping_name' => 'Budi Customer',
             'shipping_phone' => '08123456789',
@@ -113,23 +126,10 @@ class PaymentTest extends TestCase
     public function test_checkout_creates_pending_payment_with_cash_method(): void
     {
         $user = $this->customer();
-
-        $cat = Category::create(['name' => 'Ampli', 'slug' => 'ampli']);
-        $product = Product::create([
-            'category_id' => $cat->id,
-            'name' => 'Power Monoblock',
-            'slug' => 'power-monoblock',
-            'price' => 1200000,
-            'stock' => 3,
-            'is_active' => true,
-        ]);
-
-        $this->actingAs($user)->post('/cart/add-product', [
-            'product_id' => $product->id,
-            'quantity' => 1,
-        ])->assertRedirect();
+        $this->addServiceToCart($user, 1200000, 'Instalasi Power Monoblock');
 
         $response = $this->actingAs($user)->post('/checkout', [
+            'booking_start_date' => now()->addDay()->toDateString(),
             'payment_method' => 'cash',
             'shipping_name' => 'Budi Customer',
             'shipping_phone' => '08123456789',
@@ -149,24 +149,11 @@ class PaymentTest extends TestCase
     public function test_qris_is_rejected_as_payment_method_at_checkout(): void
     {
         $user = $this->customer();
-
-        $cat = Category::create(['name' => 'Subwoofer', 'slug' => 'subwoofer']);
-        $product = Product::create([
-            'category_id' => $cat->id,
-            'name' => 'Subwoofer 12 Inch',
-            'slug' => 'subwoofer-12',
-            'price' => 850000,
-            'stock' => 2,
-            'is_active' => true,
-        ]);
-
-        $this->actingAs($user)->post('/cart/add-product', [
-            'product_id' => $product->id,
-            'quantity' => 1,
-        ])->assertRedirect();
+        $this->addServiceToCart($user, 850000, 'Instalasi Subwoofer 12 Inch');
 
         // Submitting 'qris' must fail server-side validation
         $response = $this->actingAs($user)->post('/checkout', [
+            'booking_start_date' => now()->addDay()->toDateString(),
             'payment_method' => 'qris',
         ]);
 
@@ -273,7 +260,7 @@ class PaymentTest extends TestCase
 
     public function test_payment_status_badge_accessor(): void
     {
-        $payment = new Payment();
+        $payment = new Payment;
 
         $payment->payment_status = 'pending';
         $this->assertStringContainsString('amber', $payment->status_badge_class);
@@ -624,7 +611,7 @@ class PaymentTest extends TestCase
 
     public function test_database_seeder_does_not_seed_bank_accounts(): void
     {
-        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
         $this->assertSame(0, BankAccount::count(), 'DatabaseSeeder must not seed any default or hardcoded bank accounts.');
     }
 
@@ -679,4 +666,3 @@ class PaymentTest extends TestCase
         $this->assertSame('pending', $order->fresh()->payment->payment_status);
     }
 }
-

@@ -8,9 +8,15 @@
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+    /* Enable position:sticky on desktop by overriding overflow-x:hidden from layout/app.css */
+    html, body {
+        overflow-x: clip !important;
+    }
+
     #customer-main-content {
         background-color: #F4F5ED !important;
         color: #141414 !important;
+        overflow-x: clip !important;
     }
     #customer-main-content > footer {
         background-color: #F4F5ED !important;
@@ -438,6 +444,118 @@
         color: #E11D48;
         font-weight: 600;
     }
+
+    /* Instagram-Style Slide Wizard */
+    .cr-story-header {
+        margin-bottom: 1.35rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #ECECE4;
+    }
+    .cr-story-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+    .cr-story-step-pill {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #556614;
+        background-color: #EEF2DE;
+        padding: 0.22rem 0.65rem;
+        border-radius: 9999px;
+    }
+    .cr-story-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 1rem;
+    }
+    .cr-story-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #D7D9CF;
+    }
+    .cr-story-dot[aria-current="step"] {
+        background: #9DBF19;
+        box-shadow: 0 0 0 1px #657D10;
+    }
+    .cr-wizard-nav [hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+        .cr-slide.active { animation: none; }
+    }
+    .cr-slide {
+        display: none;
+        animation: crSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cr-slide.active {
+        display: block;
+    }
+    .cr-slide .cr-section {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    @keyframes crSlideIn {
+        from {
+            opacity: 0;
+            transform: translateX(var(--slide-offset, 2rem));
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    .cr-wizard-nav {
+        margin-top: 1.65rem;
+        padding-top: 1.15rem;
+        border-top: 1px solid #ECECE4;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+    .cr-btn-next {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        background-color: #D2FF28;
+        color: #141414;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 0.75rem 1.85rem;
+        border-radius: 9px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .cr-btn-next:hover {
+        background-color: #c4f018;
+    }
+    .cr-btn-prev {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        background-color: #F4F5EC;
+        color: #141414;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 0.75rem 1.4rem;
+        border-radius: 9px;
+        border: 1px solid #E2E4D8;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .cr-btn-prev:hover {
+        background-color: #E9EBE0;
+    }
 </style>
 
 <div class="cr-wrapper">
@@ -447,7 +565,7 @@
             <div class="cr-hero-eyebrow">CUSTOM SERVICE / FORM PERMINTAAN</div>
             <h1 class="cr-hero-title">Ceritakan kebutuhan Anda</h1>
             <p class="cr-hero-sub">
-                Informasi ini membantu kita memperkirakan ruang lingkup, durasi pengerjaan, dan harga sebelum menawarkan jadwal.
+                Jelaskan kebutuhan Anda agar admin dapat menilai volume pekerjaan dan menyusun penawaran.
             </p>
         </div>
     </div>
@@ -466,11 +584,20 @@
 
     {{-- 2. Main 2-Column Layout --}}
     <div class="cr-layout">
-        {{-- LEFT COLUMN: Form Card --}}
+        {{-- LEFT COLUMN: Form Card (Instagram-Style Slide Wizard) --}}
         <form action="{{ route('custom-request.store') }}" method="POST" enctype="multipart/form-data" id="custom-request-form" class="cr-form-card">
             @csrf
 
-            {{-- SECTION 1: Informasi Pemesan --}}
+            {{-- Story / Carousel Progress Bar --}}
+            <div class="cr-story-header">
+                <div class="cr-story-meta">
+                    <span class="cr-story-step-pill" id="cr-slide-counter" aria-live="polite">Langkah 1 dari 6 &bull; Data Pemesan</span>
+                    <span style="font-size:10.5px; color:#888880; font-weight:600;" id="cr-slide-hint">Isi lalu klik Lanjut</span>
+                </div>
+            </div>
+
+            {{-- SLIDE 1: Informasi Pemesan --}}
+            <div class="cr-slide active" data-slide="1" data-slide-name="Data Pemesan">
             <div class="cr-section">
                 <h2 class="cr-sec-title">1. Informasi Pemesan</h2>
                 <p class="cr-sec-sub">Isi data kontak agar admin dapat menghubungi Anda terkait permintaan custom.</p>
@@ -520,8 +647,10 @@
                     </div>
                 </div>
             </div>
+            </div>
 
-            {{-- SECTION 2: Informasi Kendaraan --}}
+            {{-- SLIDE 2: Informasi Kendaraan --}}
+            <div class="cr-slide" data-slide="2" data-slide-name="Info Kendaraan">
             <div class="cr-section">
                 <h2 class="cr-sec-title">2. Informasi Kendaraan</h2>
                 <p class="cr-sec-sub">Pilih kendaraan yang akan dikerjakan di workshop SCA Audio.</p>
@@ -635,8 +764,10 @@
                     </div>
                 </div>
             </div>
+            </div>
 
-            {{-- SECTION 3: Jenis Permintaan Custom --}}
+            {{-- SLIDE 3: Jenis Permintaan Custom --}}
+            <div class="cr-slide" data-slide="3" data-slide-name="Jenis Custom">
             <div class="cr-section">
                 <h2 class="cr-sec-title">3. Jenis Permintaan Custom</h2>
                 <p class="cr-sec-sub">Pilih jenis layanan custom yang paling sesuai dengan kebutuhan kendaraan.</p>
@@ -657,32 +788,42 @@
                         ],
                         'custom_interior' => [
                             'title' => 'Custom Interior',
-                            'desc' => 'Pembuatan panel dan penyesuaian interior.',
+                            'desc' => 'Pembuatan panel, pilar 3-way, konsol, dan kosmetik bagasi.',
                         ],
                         'soundproofing' => [
                             'title' => 'Soundproofing',
-                            'desc' => 'Pemasangan peredam kabin dan pengurangan noise.',
+                            'desc' => 'Pemasangan peredam kabin, pintu, lantai, dan kap mesin.',
                         ],
                         'instalasi_perangkat' => [
                             'title' => 'Instalasi Perangkat',
                             'desc' => 'Pemasangan head unit, DSP, kamera, atau aksesori.',
+                        ],
+                        'tuning_dsp' => [
+                            'title' => 'Tuning DSP & RTA',
+                            'desc' => 'Kalibrasi suara presisi, time alignment, & equalizer RTA.',
+                        ],
+                        'aksesori_kamera' => [
+                            'title' => 'Kamera 360° & Ambient',
+                            'desc' => 'Pemasangan kamera 360°, dashcam dual, & ambient light RGB.',
                         ],
                         'lainnya' => [
                             'title' => 'Lainnya',
                             'desc' => 'Kebutuhan khusus di luar pilihan yang tersedia.',
                         ],
                     ];
+                    $requestedType = request('jenis');
+                    $defaultCustomType = array_key_exists($requestedType, $customTypes) ? $requestedType : 'custom_audio';
                 @endphp
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 mt-3.5" id="custom-type-group">
                     @foreach ($customTypes as $key => $info)
-                        <label class="cr-type-card {{ old('custom_type', request('jenis') === 'boks_subwoofer' ? 'boks_subwoofer' : 'custom_audio') === $key ? 'selected' : '' }}">
+                        <label class="cr-type-card {{ old('custom_type', $defaultCustomType) === $key ? 'selected' : '' }}">
                             <div class="cr-type-card-head">
                                 <input
                                     type="radio"
                                     name="custom_type"
                                     value="{{ $key }}"
-                                    {{ old('custom_type', request('jenis') === 'boks_subwoofer' ? 'boks_subwoofer' : 'custom_audio') === $key ? 'checked' : '' }}
+                                    {{ old('custom_type', $defaultCustomType) === $key ? 'checked' : '' }}
                                     onchange="handleCustomTypeChange(this)"
                                 >
                                 <span class="cr-type-card-title">{{ $info['title'] }}</span>
@@ -711,21 +852,34 @@
                     @enderror
                 </div>
             </div>
+            </div>
 
-            {{-- SECTION 4: Detail Kebutuhan & Keinginan --}}
+            {{-- SLIDE 4: Konfigurasi & Estimasi Custom --}}
+            <div class="cr-slide" data-slide="4" data-slide-name="Konfigurasi Custom">
+                @include('custom-requests.box-form')
+                @include('custom-requests.install-form')
+                <div id="custom-other-slide-note" hidden class="rounded-xl border border-[#E4E5DC] bg-[#F6F7F0] p-4 text-xs text-[#555550]">
+                    Anda memilih kategori <strong>Lainnya</strong>. Silakan lanjut ke langkah berikutnya untuk menjelaskan detail kebutuhan Anda.
+                </div>
+            </div>
+
+            {{-- SLIDE 5: Detail Kebutuhan & Estimasi Anggaran --}}
+            <div class="cr-slide" data-slide="5" data-slide-name="Detail & Anggaran">
             <div class="cr-section">
-                <h2 class="cr-sec-title">4. Detail Kebutuhan &amp; Keinginan</h2>
-                <p class="cr-sec-sub">Jelaskan kebutuhan, kendala, dan hasil yang Anda harapkan.</p>
+                <h2 class="cr-sec-title">5. Detail Kebutuhan &amp; Keinginan</h2>
+                <p class="cr-sec-sub">Jelaskan kebutuhan, kendala, atau catatan tambahan untuk teknisi.</p>
 
                 <div class="mt-3.5">
                     <label for="description" class="cr-field-label">DETAIL KEBUTUHAN</label>
                     <textarea
                         name="description"
                         id="description"
-                        rows="4"
+                        rows="3"
+                        minlength="10"
+                        maxlength="5000"
                         required
                         class="cr-textarea"
-                        placeholder="Tuliskan kebutuhan, kendala, komponen yang sudah dimiliki, referensi sistem audio, serta hasil akhir yang Anda inginkan dari pengerjaan custom ini."
+                        placeholder="Tuliskan kebutuhan, kendala, komponen yang sudah dimiliki, atau hasil akhir yang Anda inginkan."
                     >{{ old('description') }}</textarea>
                     @error('description')
                         <p class="cr-field-error">{{ $message }}</p>
@@ -733,12 +887,9 @@
                 </div>
             </div>
 
-            @include('custom-requests.box-form')
-            @include('custom-requests.install-form')
-
             {{-- SECTION 5: Estimasi Anggaran --}}
-            <div class="cr-section">
-                <h2 class="cr-sec-title">5. Estimasi Anggaran</h2>
+            <div class="cr-section" style="margin-top:1.5rem;">
+                <h2 class="cr-sec-title">Estimasi Anggaran</h2>
                 <p class="cr-sec-sub">Pilih kisaran anggaran agar admin dapat menyiapkan rekomendasi.</p>
 
                 @php
@@ -769,10 +920,16 @@
                 @error('budget_range')
                     <p class="cr-field-error">{{ $message }}</p>
                 @enderror
+            </div>
+            </div>
 
-                {{-- SECTION 6: Foto Kendaraan & Referensi Desain --}}
-                <div class="mt-5">
-                    <label class="cr-field-label">6. FOTO KENDARAAN &amp; REFERENSI DESAIN (OPSIONAL)</label>
+            {{-- SLIDE 6: Foto Referensi & Kirim --}}
+            <div class="cr-slide" data-slide="6" data-slide-name="Foto & Kirim">
+            <div class="cr-section">
+                <h2 class="cr-sec-title">6. Foto Kendaraan &amp; Referensi Desain</h2>
+                <p class="cr-sec-sub">Opsional — unggah foto dashboard, speaker, bagasi, atau gambar referensi desain agar admin lebih paham kebutuhan Anda.</p>
+
+                <div class="mt-3.5">
                     <div class="cr-dropzone">
                         <input
                             type="file"
@@ -805,21 +962,49 @@
                         <p class="cr-field-error">{{ $message }}</p>
                     @enderror
                 </div>
+            </div>
+            </div>
 
-                {{-- Bottom Action Buttons --}}
-                <div class="cr-actions">
-                    <button type="submit" id="submit-btn" class="cr-btn-submit">
-                        <span id="submit-btn-text">Kirim Permintaan</span>
+            {{-- Slide Wizard Navigation Footer --}}
+            <div class="cr-wizard-nav">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="cr-prev-btn" class="cr-btn-prev" hidden>
+                        ← Sebelumnya
                     </button>
-                    <a href="{{ route('services.index') }}" class="cr-btn-back">
+                    <a href="{{ route('services.index') }}" id="cr-back-services-link" class="cr-btn-prev" style="text-decoration:none;">
                         Kembali ke Layanan
                     </a>
                 </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" id="cr-next-btn" class="cr-btn-next">
+                        Lanjut →
+                    </button>
+                    <button type="submit" id="submit-btn" class="cr-btn-submit" hidden style="min-width:180px;">
+                        <span id="submit-btn-text">Kirim Permintaan ✓</span>
+                    </button>
+                </div>
             </div>
+            <div class="cr-story-dots" aria-hidden="true"></div>
         </form>
 
-        {{-- RIGHT COLUMN: Process Info Card --}}
+        {{-- RIGHT COLUMN: Process Info & Live Summary Card --}}
         <aside class="cr-side-card">
+            {{-- Live Interactive Summary --}}
+            <div id="cr-live-summary" style="padding-bottom:1.15rem; margin-bottom:1.15rem; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <div class="cr-side-eyebrow">RINGKASAN PERMINTAAN</div>
+                <div id="cr-sum-type" style="margin-top:0.35rem; font-size:14.5px; font-weight:800; color:#FFFFFF;">Custom Audio</div>
+                <div id="cr-sum-vehicle" style="margin-top:0.15rem; font-size:11px; color:#A8A89E;">Lengkapi info kendaraan</div>
+
+                <div id="cr-sum-items" style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.75rem;"></div>
+
+                <div id="cr-sum-estimate-box" style="margin-top:0.85rem; background:#191B15; border:1px solid rgba(210,255,40,0.25); border-radius:10px; padding:0.75rem 0.85rem;">
+                    <div style="font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#D2FF28;">Estimasi Biaya</div>
+                    <div id="cr-sum-price" style="font-size:14.5px; font-weight:800; color:#FFFFFF; margin-top:0.2rem;">Pilih spesifikasi di form</div>
+                    <div style="font-size:10px; color:#9A9A90; margin-top:0.15rem;">Admin akan memberikan estimasi hari kerja setelah meninjau volume pekerjaan dan antrean bengkel.</div>
+                </div>
+            </div>
+
             <div class="cr-side-eyebrow">ALUR PERMINTAAN CUSTOM</div>
             <h2 class="cr-side-title">Dari request ke penawaran</h2>
 
@@ -992,13 +1177,293 @@
         });
     }
 
-    document.getElementById('custom-request-form').addEventListener('submit', function () {
-        const btn = document.getElementById('submit-btn');
-        const btnText = document.getElementById('submit-btn-text');
-        btn.disabled = true;
-        btn.style.opacity = '0.7';
-        btn.style.cursor = 'not-allowed';
-        btnText.innerText = 'Mengirim Permintaan...';
-    });
+    (() => {
+        const form = document.getElementById('custom-request-form');
+        const slides = Array.from(form.querySelectorAll('.cr-slide'));
+        const dots = form.querySelector('.cr-story-dots');
+        const previous = form.querySelector('#cr-prev-btn');
+        const next = form.querySelector('#cr-next-btn');
+        const submit = form.querySelector('#submit-btn');
+        let current = 0;
+
+        slides.forEach(() => {
+            const dot = document.createElement('span');
+            dot.className = 'cr-story-dot';
+            dots.append(dot);
+        });
+
+        function showSlide(index, focus = true) {
+            form.style.setProperty('--slide-offset', index < current ? '-2rem' : '2rem');
+            current = index;
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === current);
+                dots.children[i].setAttribute('aria-current', i === current ? 'step' : 'false');
+            });
+            const last = current === slides.length - 1;
+            form.querySelector('#cr-slide-counter').textContent =
+                `Langkah ${current + 1} dari ${slides.length} · ${slides[current].dataset.slideName}`;
+            form.querySelector('#cr-slide-hint').textContent = last ? 'Siap dikirim' : 'Isi lalu klik Lanjut';
+            form.querySelector('#cr-back-services-link').hidden = current !== 0;
+            previous.hidden = current === 0;
+            next.hidden = last;
+            submit.hidden = !last;
+            if (focus) {
+                slides[current].tabIndex = -1;
+                slides[current].focus();
+            }
+        }
+
+        function advance() {
+            const invalid = slides[current].querySelector('input:invalid, select:invalid, textarea:invalid');
+            if (invalid) {
+                invalid.reportValidity();
+            } else if (current < slides.length - 1) {
+                showSlide(current + 1);
+            }
+        }
+
+        previous.addEventListener('click', () => showSlide(current - 1));
+        next.addEventListener('click', advance);
+
+        let start;
+        form.addEventListener('touchstart', event => {
+            start = event.touches.length === 1 && !event.target.closest('input, textarea, select, button, a, label')
+                ? event.touches[0] : null;
+        }, { passive: true });
+        form.addEventListener('touchend', event => {
+            if (!start) return;
+            const dx = event.changedTouches[0].clientX - start.clientX;
+            const dy = event.changedTouches[0].clientY - start.clientY;
+            start = null;
+            if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+            if (dx < 0) advance();
+            else if (current > 0) showSlide(current - 1);
+        }, { passive: true });
+
+        for (const name of ['vehicle_type', 'custom_type']) {
+            form.elements[name + '_other'].required = form.elements[name].value === 'lainnya';
+        }
+        const otherNote = form.querySelector('#custom-other-slide-note');
+        function updateNote() {
+            otherNote.hidden = form.elements.custom_type.value !== 'lainnya';
+        }
+        form.querySelector('#custom-type-group').addEventListener('change', updateNote);
+        updateNote();
+        const errorIndex = slides.findIndex(slide => slide.querySelector('p.cr-field-error'));
+        showSlide(Math.max(errorIndex, 0), false);
+
+        // Handle Enter through the same per-slide validation as the Next button.
+        form.noValidate = true;
+        form.addEventListener('submit', event => {
+            if (current < slides.length - 1) {
+                event.preventDefault();
+                advance();
+                return;
+            }
+            const invalid = form.querySelector('input:invalid, select:invalid, textarea:invalid');
+            if (invalid) {
+                event.preventDefault();
+                showSlide(slides.indexOf(invalid.closest('.cr-slide')));
+                invalid.reportValidity();
+                return;
+            }
+            submit.disabled = true;
+            form.querySelector('#submit-btn-text').textContent = 'Mengirim Permintaan...';
+        });
+    })();
+
+    // Live Sidebar Summary Sync
+    (() => {
+        const form = document.getElementById('custom-request-form');
+        const sumType = document.getElementById('cr-sum-type');
+        const sumVehicle = document.getElementById('cr-sum-vehicle');
+        const sumItems = document.getElementById('cr-sum-items');
+        const sumPrice = document.getElementById('cr-sum-price');
+        if (!form || !sumType) return;
+
+        function refreshSummary() {
+            const checkedType = form.querySelector('input[name="custom_type"]:checked');
+            const typeVal = checkedType ? checkedType.value : 'custom_audio';
+            if (checkedType) {
+                const titleEl = checkedType.closest('label')?.querySelector('.cr-type-card-title');
+                sumType.textContent = titleEl ? titleEl.textContent.trim() : typeVal;
+            }
+            const brand = form.elements.vehicle_brand?.value?.trim() || '';
+            const model = form.elements.vehicle_model?.value?.trim() || '';
+            const year = form.elements.vehicle_year?.value?.trim() || '';
+            sumVehicle.textContent = (brand || model)
+                ? `${brand} ${model}${year ? ' (' + year + ')' : ''}`.trim()
+                : 'Lengkapi info kendaraan';
+
+            if (sumItems) {
+                const tags = [];
+                if (typeVal === 'boks_subwoofer') {
+                    const sz = form.elements.box_size?.value;
+                    if (sz) tags.push(`Sub ${sz}"`);
+                    const ds = form.elements.box_design?.value;
+                    if (ds && ds !== 'bebas') tags.push(ds);
+                    const fn = form.elements.box_finish?.value;
+                    if (fn && fn !== 'bebas') tags.push(fn);
+                } else {
+                    const sp = Number(form.elements.install_speaker_pairs?.value || 0);
+                    const sb = Number(form.elements.install_subwoofer_count?.value || 0);
+                    if (sp > 0) tags.push(`${sp} Pasang Speaker`);
+                    if (sb > 0) tags.push(`${sb} Subwoofer`);
+                    if (form.elements.install_has_amplifier?.checked) tags.push('Amplifier');
+                    if (form.elements.install_has_head_unit?.checked) tags.push('Head Unit');
+                    if (form.elements.install_has_dsp?.checked) tags.push('DSP + RTA');
+                    if (form.elements.install_is_3way?.checked) tags.push('3-Way');
+                    if (form.elements.install_has_camera_360?.checked) tags.push('Kamera 360°');
+                    if (form.elements.install_has_dashcam?.checked) tags.push('Dashcam');
+                    if (form.elements.install_has_ambient_light?.checked) tags.push('Ambient Light');
+                    const damp = form.elements.install_damping_scope?.value;
+                    if (damp && damp !== 'none') tags.push('Peredam');
+                    const inter = form.elements.install_interior_design?.value;
+                    if (inter && inter !== 'none') tags.push('Interior Custom');
+                }
+                sumItems.innerHTML = tags.map(t => `<span style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); color:#E4E4DC; font-size:10px; font-weight:600; padding:2px 8px; border-radius:999px;">${t}</span>`).join('');
+            }
+        }
+
+        form.addEventListener('input', refreshSummary);
+        form.addEventListener('change', refreshSummary);
+        window.addEventListener('cartune:estimate-updated', (e) => {
+            const est = e.detail;
+            if (!est) return;
+            const fmt = v => 'Rp' + Number(v).toLocaleString('id-ID');
+            if (est.low !== undefined && est.high !== undefined) {
+                sumPrice.textContent = est.low === est.high ? fmt(est.low) : `${fmt(est.low)} – ${fmt(est.high)}`;
+                sumPrice.style.color = '#D2FF28';
+            } else {
+                sumPrice.textContent = 'Perlu tinjauan teknisi';
+                sumPrice.style.color = '#FFFFFF';
+            }
+
+        });
+
+        refreshSummary();
+    })();
+
+    // Instagram-Style Slide Wizard Controller
+    (() => {
+        const form = document.getElementById('custom-request-form');
+        const slides = [...document.querySelectorAll('.cr-slide[data-slide]')];
+        const bars = [...document.querySelectorAll('.cr-story-bar[data-goto-slide]')];
+        const prevBtn = document.getElementById('cr-prev-btn');
+        const nextBtn = document.getElementById('cr-next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const backServicesLink = document.getElementById('cr-back-services-link');
+        const counter = document.getElementById('cr-slide-counter');
+        const hint = document.getElementById('cr-slide-hint');
+        const otherNote = document.getElementById('custom-other-slide-note');
+        if (!form || !slides.length) return;
+
+        let currentSlide = 1;
+        const totalSlides = slides.length;
+
+        function isOtherType() {
+            const checked = form.querySelector('input[name="custom_type"]:checked');
+            return checked && checked.value === 'lainnya';
+        }
+
+        function validateSlide(slideNum) {
+            const slide = slides.find(s => Number(s.dataset.slide) === slideNum);
+            if (!slide) return true;
+            const inputs = [...slide.querySelectorAll('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)')];
+            for (const el of inputs) {
+                if (el.offsetParent === null && el.type !== 'radio') continue;
+                if (!el.reportValidity()) {
+                    el.focus();
+                    return false;
+                }
+            }
+            if (slideNum === 5) {
+                const desc = form.elements.description;
+                if (desc && desc.value.trim().length < 10) {
+                    desc.setCustomValidity('Deskripsi kebutuhan minimal 10 karakter.');
+                    desc.reportValidity();
+                    desc.setCustomValidity('');
+                    desc.focus();
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function showSlide(targetNum) {
+            currentSlide = Math.max(1, Math.min(totalSlides, targetNum));
+            slides.forEach(s => {
+                const n = Number(s.dataset.slide);
+                s.classList.toggle('active', n === currentSlide);
+            });
+            bars.forEach(b => {
+                const n = Number(b.dataset.gotoSlide);
+                b.classList.toggle('active', n === currentSlide);
+                b.classList.toggle('done', n < currentSlide);
+            });
+
+            if (otherNote) {
+                otherNote.hidden = !isOtherType();
+            }
+
+            const activeSlide = slides.find(s => Number(s.dataset.slide) === currentSlide);
+            const slideName = activeSlide?.dataset.slideName || '';
+            if (counter) counter.textContent = `Langkah ${currentSlide} dari ${totalSlides} • ${slideName}`;
+            if (hint) {
+                hint.textContent = currentSlide === totalSlides
+                    ? 'Siap dikirim ke teknisi!'
+                    : 'Isi bagian ini lalu klik Lanjut';
+            }
+
+            if (prevBtn) prevBtn.hidden = currentSlide === 1;
+            if (backServicesLink) backServicesLink.hidden = currentSlide !== 1;
+            if (nextBtn) nextBtn.hidden = currentSlide === totalSlides;
+            if (submitBtn) submitBtn.hidden = currentSlide !== totalSlides;
+
+            form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        nextBtn?.addEventListener('click', () => {
+            if (!validateSlide(currentSlide)) return;
+            let next = currentSlide + 1;
+            if (next === 4 && isOtherType()) next = 5;
+            showSlide(next);
+        });
+
+        prevBtn?.addEventListener('click', () => {
+            let prev = currentSlide - 1;
+            if (prev === 4 && isOtherType()) prev = 3;
+            showSlide(prev);
+        });
+
+        bars.forEach(bar => {
+            bar.addEventListener('click', () => {
+                const target = Number(bar.dataset.gotoSlide);
+                if (target <= currentSlide) {
+                    showSlide(target);
+                } else {
+                    for (let s = currentSlide; s < target; s++) {
+                        if (!validateSlide(s)) {
+                            showSlide(s);
+                            return;
+                        }
+                    }
+                    showSlide(target);
+                }
+            });
+        });
+
+        // If server validation returned errors, jump directly to the slide with the first error
+        const firstErr = form.querySelector('.cr-field-error');
+        if (firstErr) {
+            const errSlide = firstErr.closest('.cr-slide[data-slide]');
+            if (errSlide) {
+                showSlide(Number(errSlide.dataset.slide));
+                return;
+            }
+        }
+
+        showSlide(1);
+    })();
 </script>
 @endsection

@@ -399,7 +399,7 @@
                 <div class="ao-stat-val">{{ number_format($counts['all']) }}</div>
             </div>
             <div class="ao-stat-sub">
-                {{ number_format($counts['service']) }} layanan &middot; {{ number_format($counts['custom']) }} custom
+                {{ number_format($counts['service']) }} layanan &middot; {{ number_format($counts['custom']) }} custom &middot; {{ number_format($counts['product']) }} barang
             </div>
         </a>
 
@@ -493,6 +493,10 @@
                        class="ao-type-pill {{ $type === 'custom' ? 'active' : '' }}">
                         Custom ({{ $counts['custom'] }})
                     </a>
+                    <a href="{{ route('admin.orders.index', ['type' => 'product', 'status' => $status, 'search' => $search]) }}"
+                       class="ao-type-pill {{ $type === 'product' ? 'active' : '' }}">
+                        Barang ({{ $counts['product'] }})
+                    </a>
                     <a href="{{ route('admin.orders.index', ['type' => $type, 'status' => 'pending', 'search' => $search]) }}"
                        class="ao-type-pill {{ $status === 'pending' ? 'active' : '' }}">
                         Menunggu Review
@@ -562,6 +566,9 @@
                                     };
                                 } elseif ($order->isCustom() && !$order->isPriceDetermined()) {
                                     $payLabel = 'Menunggu Harga';
+                                    $payClass = 'sage';
+                                } elseif ($order->isProductOrder()) {
+                                    $payLabel = 'Bayar di Bengkel';
                                     $payClass = 'sage';
                                 }
 

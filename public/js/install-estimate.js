@@ -7,22 +7,43 @@
     const result = document.getElementById('install-price-result');
     const tierWrap = document.getElementById('install-tier-wrap');
     const token = form.elements.install_estimate_token;
-    const supportedTypes = ['custom_audio', 'upgrade_audio', 'custom_interior', 'soundproofing', 'instalasi_perangkat'];
+    const supportedTypes = ['custom_audio', 'upgrade_audio', 'custom_interior', 'soundproofing', 'instalasi_perangkat', 'tuning_dsp', 'aksesori_kamera'];
     const fields = [
         'custom_type',
         'vehicle_type',
         'install_supplies_own',
         'install_component_tier',
+        'install_sound_character',
         'install_speaker_pairs',
         'install_subwoofer_count',
         'install_has_amplifier',
         'install_has_head_unit',
         'install_has_dsp',
+        'install_is_3way',
+        'install_has_camera_360',
+        'install_has_dashcam',
+        'install_has_ambient_light',
         'install_damping_scope',
         'install_area_m2',
         'install_interior_design',
     ];
     let pending = null;
+    let debounceTimer = null;
+
+    function hasAnySelection() {
+        return Number(form.elements.install_speaker_pairs?.value || 0) > 0
+            || Number(form.elements.install_subwoofer_count?.value || 0) > 0
+            || form.elements.install_has_amplifier?.checked
+            || form.elements.install_has_head_unit?.checked
+            || form.elements.install_has_dsp?.checked
+            || form.elements.install_is_3way?.checked
+            || form.elements.install_has_camera_360?.checked
+            || form.elements.install_has_dashcam?.checked
+            || form.elements.install_has_ambient_light?.checked
+            || (form.elements.install_damping_scope?.value || 'none') !== 'none'
+            || (form.elements.install_area_m2?.value || '').trim() !== ''
+            || (form.elements.install_interior_design?.value || 'none') !== 'none';
+    }
 
     function refresh(event) {
         if (event && !fields.includes(event.target.name)) return;
@@ -38,6 +59,11 @@
         button.disabled = false;
         result.textContent = '';
         token.value = '';
+
+        clearTimeout(debounceTimer);
+        if (visible && hasAnySelection()) {
+            debounceTimer = setTimeout(() => runEstimate(), 350);
+        }
     }
 
     form.addEventListener('input', refresh);
@@ -112,7 +138,7 @@
             : 'Pilih komponen pemasangan secara manual atau lengkapi detail pada deskripsi.';
     });
 
-    button.addEventListener('click', async () => {
+    async function runEstimate() {
         for (const field of panel.querySelectorAll('input:not(:disabled), select:not(:disabled)')) {
             if (!field.reportValidity()) return;
         }
@@ -158,6 +184,7 @@
             if (pending !== request) return;
             result.innerHTML = data.html;
             token.value = data.token;
+            window.dispatchEvent(new CustomEvent('cartune:estimate-updated', { detail: data.estimate }));
         } catch (error) {
             if (error.name === 'AbortError') return;
             result.textContent = error.message;
@@ -167,5 +194,10 @@
                 button.disabled = false;
             }
         }
+    }
+
+    button.addEventListener('click', () => {
+        clearTimeout(debounceTimer);
+        runEstimate();
     });
 })();

@@ -80,14 +80,13 @@
 </div>
 
 {{-- Continue with Google --}}
-<button
-    type="button"
-    id="google-login-button"
-    class="login-google-btn"
-    onclick="if (window.showToast) window.showToast('Autentikasi Google belum diaktifkan pada server ini.', 'info');"
->
-    <span>Continue with Google</span>
-</button>
+<form method="POST" action="{{ route('google.redirect', 'login') }}">
+    @csrf
+    <button type="submit" class="login-google-btn">Lanjutkan dengan Google</button>
+    @error('google')
+        <p role="alert" class="login-error-text">{{ $message }}</p>
+    @enderror
+</form>
 
 {{-- Register Link --}}
 <div class="login-register-row">

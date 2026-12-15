@@ -2,7 +2,7 @@
 @section('title', $product->name)
 @section('actions')
     <div class="flex gap-2">
-        <a href="{{ route('products.show', $product) }}" target="_blank" class="rounded-lg border border-white/10 px-4 py-2 text-sm hover:bg-white/5">Lihat Publik</a>
+        <a href="{{ route('inventory.index', ['search' => $product->name]) }}" target="_blank" class="rounded-lg border border-white/10 px-4 py-2 text-sm hover:bg-white/5">Lihat Publik</a>
         <a href="{{ route('admin.products.edit', $product) }}" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400">Edit</a>
     </div>
 @endsection
@@ -17,6 +17,7 @@
     </div>
     <dl class="space-y-3 rounded-xl border border-white/10 bg-zinc-900/60 p-6 text-sm">
         <div class="flex justify-between"><dt class="text-zinc-400">Kategori</dt><dd>{{ $product->category->name ?? '—' }}</dd></div>
+        <div class="flex justify-between"><dt class="text-zinc-400">Bengkel Pengambilan</dt><dd>{{ $product->workshop?->name ?? 'Belum ditentukan' }}</dd></div>
         <div class="flex justify-between"><dt class="text-zinc-400">Harga</dt><dd>Rp {{ number_format($product->price, 0, ',', '.') }}</dd></div>
         <div class="flex justify-between"><dt class="text-zinc-400">Stok</dt><dd>{{ $product->stock }}</dd></div>
         <div class="flex justify-between"><dt class="text-zinc-400">Status</dt><dd>{{ $product->is_active ? 'Aktif' : 'Nonaktif' }}</dd></div>

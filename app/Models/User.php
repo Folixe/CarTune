@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -11,7 +13,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles {
+    use HasFactory, HasRoles, Notifiable {
         hasRole as traitHasRole;
     }
 
@@ -82,7 +84,7 @@ class User extends Authenticatable
         return $this->hasRole('pembeli');
     }
 
-    public function cart(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function cart(): HasOne
     {
         return $this->hasOne(Cart::class);
     }
@@ -95,12 +97,17 @@ class User extends Authenticatable
         return $cart;
     }
 
-    public function orders(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function productCartItems(): HasMany
+    {
+        return $this->hasMany(ProductCartItem::class);
+    }
+
+    public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
-    public function verifiedPayments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function verifiedPayments(): HasMany
     {
         return $this->hasMany(Payment::class, 'verified_by');
     }

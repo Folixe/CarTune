@@ -10,11 +10,29 @@ class BoxPriceEstimator
 
     public const ARTIFACT = 'models/box-prices.json';
 
-    public const DESIGNS = ['bebas' => 'Minta saran teknisi', 'sealed' => 'Sealed (tertutup)', 'ported' => 'Ported (dengan saluran udara)'];
+    public const DESIGNS = [
+        'bebas' => 'Minta saran teknisi',
+        'sealed' => 'Sealed (tertutup — bass rapat & presisi)',
+        'ported' => 'Ported (dengan saluran udara — bass dalam)',
+        'bandpass' => 'Bandpass (4th/6th Order — output maksimal)',
+        'stealth' => 'Stealth / Tanam Ban Serep (hemat ruang)',
+        'underseat' => 'Kolong Jok Slim (kompak di bawah kursi)',
+    ];
 
-    public const FINISHES = ['bebas' => 'Minta saran teknisi', 'karpet' => 'Karpet', 'vinil' => 'Vinil / kulit sintetis', 'polos' => 'Tanpa lapisan'];
+    public const FINISHES = [
+        'bebas' => 'Minta saran teknisi',
+        'karpet' => 'Karpet Akustik',
+        'vinil' => 'Vinil / Kulit Sintetis',
+        'akrilik_led' => 'Akrilik + LED Ambient',
+        'cat_duco' => 'Cat Duco / Piano Gloss',
+        'polos' => 'Tanpa lapisan',
+    ];
 
-    public const SCOPES = ['custom' => 'Buat boks sesuai desain', 'model' => 'Bandingkan boks jadi untuk mobil saya', 'universal' => 'Bandingkan boks jadi universal'];
+    public const SCOPES = [
+        'custom' => 'Buat boks sesuai desain',
+        'model' => 'Bandingkan boks jadi untuk mobil saya',
+        'universal' => 'Bandingkan boks jadi universal',
+    ];
 
     public static function rules(): array
     {
@@ -64,8 +82,19 @@ class BoxPriceEstimator
             $mdf = $model['rates']['mdf_18mm'];
             $base['material'] = ['area_m2' => round($area, 3), 'low' => (int) round($area * $mdf['low'] / $sheetArea),
                 'high' => (int) round($area * $mdf['high'] / $sheetArea), 'source' => $mdf['source']];
-            $fabrication = $model['rates']['fabrikasi_'.$spec['design']] ?? null;
-            $finish = $spec['finish'] === 'polos' ? ['low' => 0, 'high' => 0, 'source' => 'Tanpa lapisan'] : ($model['rates']['finishing_'.$spec['finish']] ?? null);
+            $fabrication = $model['rates']['fabrikasi_'.$spec['design']] ?? match ($spec['design']) {
+                'bandpass' => ['low' => 450000, 'high' => 750000, 'source' => 'Tarif fabrikasi bandpass'],
+                'stealth' => ['low' => 550000, 'high' => 950000, 'source' => 'Tarif fabrikasi boks stealth'],
+                'underseat' => ['low' => 350000, 'high' => 550000, 'source' => 'Tarif fabrikasi boks kolong'],
+                default => null,
+            };
+            $finish = $spec['finish'] === 'polos'
+                ? ['low' => 0, 'high' => 0, 'source' => 'Tanpa lapisan']
+                : ($model['rates']['finishing_'.$spec['finish']] ?? match ($spec['finish']) {
+                    'akrilik_led' => ['low' => 350000, 'high' => 650000, 'source' => 'Finishing akrilik & LED'],
+                    'cat_duco' => ['low' => 400000, 'high' => 750000, 'source' => 'Finishing cat duco gloss'],
+                    default => null,
+                });
             if ($fabrication && $finish) {
                 $lines = [['name' => 'Papan MDF 18 mm', ...$base['material']],
                     ['name' => 'Fabrikasi termasuk potong, rakit, lem serta komponen internal', ...$fabrication],

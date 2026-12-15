@@ -23,12 +23,16 @@ class OrderQuoteController extends Controller
 
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:1000', 'max:500000000'],
+            'estimated_work_days' => ['required', 'integer', 'min:1', 'max:2147483647'],
             'scope_summary' => ['required', 'string', 'min:5', 'max:2000'],
             'admin_notes' => ['nullable', 'string', 'max:1000'],
         ], [
             'amount.required' => 'Nominal penawaran wajib diisi.',
             'amount.numeric' => 'Nominal penawaran harus berupa angka.',
             'amount.min' => 'Nominal penawaran minimal Rp 1.000.',
+            'estimated_work_days.required' => 'Isi estimasi pengerjaan dalam hari kerja.',
+            'estimated_work_days.integer' => 'Gunakan jumlah hari kerja bulat.',
+            'estimated_work_days.min' => 'Estimasi minimal satu hari kerja.',
             'scope_summary.required' => 'Ringkasan lingkup pekerjaan wajib diisi.',
             'scope_summary.min' => 'Ringkasan lingkup pekerjaan minimal 5 karakter.',
         ]);
@@ -50,6 +54,7 @@ class OrderQuoteController extends Controller
                 'order_id' => $lockedOrder->id,
                 'revision' => $nextRevision,
                 'amount' => $validated['amount'],
+                'estimated_work_days' => $validated['estimated_work_days'],
                 'scope_summary' => trim($validated['scope_summary']),
                 'admin_notes' => isset($validated['admin_notes']) ? trim($validated['admin_notes']) : null,
                 'status' => 'sent',

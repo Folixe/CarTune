@@ -12,6 +12,7 @@ class BusinessSettingTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $customer;
 
     protected function setUp(): void
@@ -77,7 +78,7 @@ class BusinessSettingTest extends TestCase
         $homeResponse->assertSee('089988776655');
 
         // Map section assertions
-        $homeResponse->assertSee('Kunjungi Kami');
+        $homeResponse->assertSee('Kunjungi bengkel SCA Audio');
         $homeResponse->assertSee('Temukan lokasi bengkel SCA Audio Purwokerto.');
         $homeResponse->assertSee('id="workshop-map"', false);
         $homeResponse->assertSee('leaflet.css');
@@ -129,7 +130,7 @@ class BusinessSettingTest extends TestCase
         $response = $this->get(route('home'));
         $response->assertOk();
 
-        $response->assertSee('Kunjungi Kami');
+        $response->assertSee('Kunjungi bengkel SCA Audio');
         $response->assertSee('Temukan lokasi bengkel SCA Audio Purwokerto.');
         $response->assertSee('Lokasi bengkel belum tersedia.');
         $response->assertDontSee('id="workshop-map"', false);

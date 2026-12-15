@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
-use App\Models\Product;
+use App\Models\BusinessSetting;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -16,7 +16,7 @@ class CustomerSidebarToggleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        \App\Models\BusinessSetting::clearCache();
+        BusinessSetting::clearCache();
         Role::firstOrCreate(['name' => 'pembeli']);
         Role::firstOrCreate(['name' => 'admin']);
     }
@@ -25,6 +25,7 @@ class CustomerSidebarToggleTest extends TestCase
     {
         $user = User::factory()->create();
         $user->assignRole('pembeli');
+
         return $user;
     }
 
@@ -71,26 +72,13 @@ class CustomerSidebarToggleTest extends TestCase
     {
         $customer = $this->customer();
 
-        // Populate cart for checkout
-        $category = Category::create([
-            'name' => 'Accessories',
-            'slug' => 'accessories-' . uniqid(),
-            'is_active' => true,
+        $service = Service::create([
+            'name' => 'Instalasi speaker', 'slug' => 'instalasi-speaker', 'price' => 250000,
+            'pricing_type' => 'fixed', 'is_active' => true,
         ]);
-        $product = Product::create([
-            'category_id' => $category->id,
-            'name' => 'Audio Cable',
-            'slug' => 'audio-cable-' . uniqid(),
-            'price' => 50000.0,
-            'stock' => 10,
-            'is_active' => true,
-        ]);
-        $customer->getOrCreateCart()->items()->create([
-            'product_id' => $product->id,
-            'service_id' => null,
-            'quantity' => 1,
-            'price' => 50000.0,
-        ]);
+        $this->actingAs($customer)->post(route('cart.add-service'), [
+            'service_id' => $service->id, 'quantity' => 1,
+        ])->assertRedirect(route('cart.index'));
 
         $routesToTest = [
             route('dashboard'),
