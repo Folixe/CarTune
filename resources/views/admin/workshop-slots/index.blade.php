@@ -105,7 +105,7 @@
     /* Main 2-Column Layout */
     .sca-schedule-layout {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 20px;
         align-items: start;
     }
@@ -117,11 +117,17 @@
 
     /* Cards */
     .sca-card {
+        min-width: 0;
         background: #FFFFFF;
         border: 1px solid #E5E6DF;
         border-radius: 18px;
-        padding: 22px 24px 26px;
+        padding: 18px 16px 22px;
         box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    @media (min-width: 640px) {
+        .sca-card {
+            padding: 22px 24px 26px;
+        }
     }
 
     /* Calendar Card Top Bar */

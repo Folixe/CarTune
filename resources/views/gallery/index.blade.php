@@ -744,14 +744,14 @@
     </button>
 
     {{-- Prev Button --}}
-    <button type="button" onclick="navigateLightbox(-1)" class="absolute left-3 sm:left-6 z-20 rounded-full bg-white/10 p-3 text-zinc-200 hover:text-amber-400 hover:bg-white/20 transition" aria-label="Foto Sebelumnya">
+    <button type="button" onclick="navigateLightbox(-1)" class="absolute left-3 sm:left-6 z-20 rounded-full bg-white/10 p-3 text-zinc-200 hover:text-[#D2FF28] hover:bg-white/20 transition" aria-label="Foto Sebelumnya">
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
     </button>
 
     {{-- Next Button --}}
-    <button type="button" onclick="navigateLightbox(1)" class="absolute right-3 sm:right-6 z-20 rounded-full bg-white/10 p-3 text-zinc-200 hover:text-amber-400 hover:bg-white/20 transition" aria-label="Foto Selanjutnya">
+    <button type="button" onclick="navigateLightbox(1)" class="absolute right-3 sm:right-6 z-20 rounded-full bg-white/10 p-3 text-zinc-200 hover:text-[#D2FF28] hover:bg-white/20 transition" aria-label="Foto Selanjutnya">
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
         </svg>
@@ -767,12 +767,12 @@
         {{-- Caption & Metadata Bar --}}
         <div class="w-full mt-3 px-3 py-2 text-center text-zinc-200">
             <div class="flex items-center justify-center gap-2 mb-1">
-                <span id="lightbox-category" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-400 border border-amber-500/30"></span>
+                <span id="lightbox-category" class="rounded-full bg-[#D2FF28]/20 px-2.5 py-0.5 text-xs font-semibold text-[#D2FF28] border border-[#D2FF28]/30"></span>
                 <span id="lightbox-counter" class="text-xs text-zinc-400 font-mono"></span>
             </div>
             <h3 id="lightbox-title" class="text-base sm:text-lg font-bold text-white"></h3>
             <p id="lightbox-caption" class="text-xs sm:text-sm text-zinc-300 mt-1 max-w-2xl mx-auto leading-relaxed line-clamp-3"></p>
-            <a id="lightbox-detail" class="text-xs text-amber-400 underline">Detail foto</a>
+            <a id="lightbox-detail" class="text-xs text-[#D2FF28] underline">Detail foto</a>
         </div>
     </div>
 </div>

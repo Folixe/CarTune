@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\Storage;
 
 class OrderController extends Controller
 {
+    /**
+     * Bump when resources/views/orders/pdf/document.blade.php changes so cached PDFs are regenerated.
+     */
+    private const PDF_LAYOUT_VERSION = 'a4-normal-v2';
+
     public function index()
     {
         $orders = auth()->user()->orders()
@@ -55,6 +60,7 @@ class OrderController extends Controller
 
         // 4. Version-aware storage caching (Filesystem Storage to support raw PDF binary safely without database charset issues)
         $versionKey = md5(implode(':', [
+            self::PDF_LAYOUT_VERSION,
             $order->updated_at?->timestamp ?? 0,
             $payment->updated_at?->timestamp ?? 0,
             $order->workshopBooking?->updated_at?->timestamp ?? 0,

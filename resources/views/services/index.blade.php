@@ -493,23 +493,37 @@
         flex: 1 1 320px;
     }
     .srv-filter-tabs {
-        display: inline-flex;
-        flex-wrap: wrap;
-        gap: 0.45rem;
+        display: flex;
+        width: 100%;
+        gap: 0.3rem;
         background-color: #ECECE3;
         padding: 0.3rem;
         border-radius: 10px;
     }
     .srv-filter-tab {
+        flex: 1 1 0;
         border: none;
         background: transparent;
         color: #5E5E57;
         font-size: 11px;
         font-weight: 700;
-        padding: 0.45rem 0.9rem;
+        white-space: nowrap;
+        padding: 0.5rem 0.35rem;
         border-radius: 7px;
         cursor: pointer;
         transition: all 0.15s ease;
+    }
+    @media (min-width: 640px) {
+        .srv-filter-tabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            width: auto;
+            gap: 0.45rem;
+        }
+        .srv-filter-tab {
+            flex: none;
+            padding: 0.45rem 0.9rem;
+        }
     }
     .srv-filter-tab:hover {
         color: #141414;

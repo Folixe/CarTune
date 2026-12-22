@@ -5,8 +5,8 @@
 @endsection
 @section('content')
 <form method="GET" action="{{ route('admin.products.index') }}" class="mb-4 flex flex-wrap gap-2">
-    <input name="search" value="{{ request('search') }}" placeholder="Cari produk..." class="w-full max-w-xs rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm">
-    <select name="category" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm">
+    <input name="search" value="{{ request('search') }}" placeholder="Cari produk..." class="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm sm:max-w-xs">
+    <select name="category" class="min-w-0 flex-1 rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm sm:flex-none">
         <option value="">Semua kategori</option>
         @foreach ($categories as $cat)
             <option value="{{ $cat->id }}" @selected(request('category') == $cat->id)>{{ $cat->name }}</option>
@@ -15,7 +15,7 @@
     <button class="rounded-lg border border-white/10 px-4 text-sm hover:bg-white/5">Filter</button>
 </form>
 <div class="overflow-x-auto rounded-xl border border-white/10">
-    <table class="w-full text-sm">
+    <table class="w-full min-w-[56rem] text-sm">
         <thead class="bg-zinc-900 text-left text-zinc-400">
             <tr><th class="px-4 py-3">Produk</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3">Bengkel</th><th class="px-4 py-3">Harga</th><th class="px-4 py-3">Stok</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Aksi</th></tr>
         </thead>
@@ -25,9 +25,9 @@
                 <td class="px-4 py-3">
                     <div class="flex items-center gap-3">
                         @if ($img = $product->primaryImage())
-                            <img src="{{ Storage::url($img->image_path) }}" alt="" class="h-10 w-10 rounded object-cover">
+                            <img src="{{ Storage::url($img->image_path) }}" alt="" class="h-10 w-10 shrink-0 rounded object-cover">
                         @else
-                            <div class="h-10 w-10 rounded bg-zinc-800"></div>
+                            <div class="h-10 w-10 shrink-0 rounded bg-zinc-800"></div>
                         @endif
                         <a href="{{ route('admin.products.show', $product) }}" class="font-medium hover:text-amber-400">{{ $product->name }}</a>
                     </div>

@@ -36,12 +36,14 @@
     .inv-link-danger:hover { text-decoration: underline; }
 
     /* Pickup steps */
-    .inv-steps { display: grid; grid-template-columns: 1fr; gap: .6rem; margin-bottom: 1.25rem; }
-    @media (min-width: 768px) { .inv-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    .inv-step { display: flex; align-items: center; gap: .7rem; background: #FFFFFF; border: 1px solid #E8E8E2; border-radius: 12px; padding: .7rem .85rem; }
+    .inv-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1.25rem; }
+    @media (min-width: 768px) { .inv-steps { gap: .6rem; } }
+    .inv-step { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .4rem; background: #FFFFFF; border: 1px solid #E8E8E2; border-radius: 12px; padding: .65rem .4rem; }
+    @media (min-width: 640px) { .inv-step { flex-direction: row; text-align: left; gap: .7rem; padding: .7rem .85rem; } }
     .inv-step-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #141414; color: #D2FF28; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
-    .inv-step strong { display: block; font-size: 12px; color: #141414; }
-    .inv-step span { display: block; font-size: 11px; color: #74746E; margin-top: .05rem; }
+    .inv-step strong { display: block; font-size: 12px; color: #141414; line-height: 1.25; }
+    .inv-step div > span { display: none; font-size: 11px; color: #74746E; margin-top: .05rem; }
+    @media (min-width: 640px) { .inv-step div > span { display: block; } }
 
     /* Forms */
     .inv-panel { background: #FFFFFF; border: 1px solid #E8E8E2; border-radius: 16px; padding: 1rem; }
@@ -51,7 +53,8 @@
     .inv-input:focus, .inv-select:focus, .inv-textarea:focus { background: #FFFFFF; border-color: #9BC012; }
     .inv-input::placeholder, .inv-textarea::placeholder { color: #9A9D92; }
     .inv-filter .inv-input { flex: 1 1 260px; }
-    .inv-filter .inv-select { flex: 0 1 190px; width: auto; }
+    .inv-filter .inv-select { flex: 1 1 150px; width: auto; }
+    @media (min-width: 768px) { .inv-filter .inv-select { flex: 0 1 190px; } }
     .inv-check { display: inline-flex; align-items: center; gap: .45rem; font-size: 12px; font-weight: 600; color: #4A4D44; cursor: pointer; padding: .3rem .2rem; }
     .inv-check input { width: 16px; height: 16px; accent-color: #8DB00C; }
     .inv-label { display: block; font-size: 11.5px; font-weight: 700; color: #4A4D44; margin-bottom: .35rem; }

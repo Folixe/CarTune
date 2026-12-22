@@ -8,8 +8,8 @@
     @include('partials.assets')
     @stack('styles')
 </head>
-<body class="min-h-screen bg-zinc-950 text-zinc-100 antialiased flex flex-col overflow-x-hidden">
-<header class="sticky top-0 z-40 border-b border-white/10 bg-zinc-950/80 backdrop-blur">
+<body class="min-h-screen bg-[#0B0B0B] text-zinc-100 antialiased flex flex-col overflow-x-hidden">
+<header class="sticky top-0 z-40 border-b border-white/10 bg-[#0B0B0B]/90 backdrop-blur">
     <nav class="mx-auto max-w-7xl px-4 h-16 flex items-center justify-between gap-4">
         @php
             $brandHome = route('home');
@@ -18,25 +18,25 @@
             }
         @endphp
         <a href="{{ $brandHome }}" class="text-lg font-bold tracking-tight shrink-0">
-            <span class="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">{{ \App\Models\BusinessSetting::get('shop_name', 'CarTune SCA') }}</span>
+            <span class="text-[#D2FF28]">{{ \App\Models\BusinessSetting::get('shop_name', 'CarTune SCA') }}</span>
         </a>
 
         {{-- Desktop Navigation Links (>= 1024px) --}}
         <div class="hidden lg:flex items-center gap-1 text-sm">
-            <a href="{{ route('home') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('home') ? 'text-amber-400' : 'text-zinc-300' }}">Beranda</a>
-            <a href="{{ route('services.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('services.*') ? 'text-amber-400' : 'text-zinc-300' }}">Layanan</a>
-            <a href="{{ route('inventory.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('inventory.*') ? 'text-amber-400' : 'text-zinc-300' }}">Barang</a>
-            <a href="{{ route('gallery.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('gallery.*') ? 'text-amber-400' : 'text-zinc-300' }}">Galeri</a>
+            <a href="{{ route('home') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('home') ? 'text-[#D2FF28]' : 'text-zinc-300' }}">Beranda</a>
+            <a href="{{ route('services.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('services.*') ? 'text-[#D2FF28]' : 'text-zinc-300' }}">Layanan</a>
+            <a href="{{ route('inventory.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('inventory.*') ? 'text-[#D2FF28]' : 'text-zinc-300' }}">Barang</a>
+            <a href="{{ route('gallery.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('gallery.*') ? 'text-[#D2FF28]' : 'text-zinc-300' }}">Galeri</a>
             <a href="{{ route('home') }}#lokasi-bengkel" class="px-3 py-2 rounded-md hover:bg-white/5 text-zinc-300">Tentang/Kontak</a>
             @auth
-                <a href="{{ route('cart.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('cart.*') ? 'text-amber-400' : 'text-zinc-300' }}">
-                    Keranjang @if($cartCount = auth()->user()->cart?->totalQuantity())<span class="ml-1 rounded-full bg-amber-500 px-1.5 py-0.5 text-xs font-bold text-zinc-950">{{ $cartCount }}</span>@endif
+                <a href="{{ route('cart.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('cart.*') ? 'text-[#D2FF28]' : 'text-zinc-300' }}">
+                    Keranjang @if($cartCount = auth()->user()->cart?->totalQuantity())<span class="ml-1 rounded-full bg-[#D2FF28] px-1.5 py-0.5 text-xs font-bold text-zinc-950">{{ $cartCount }}</span>@endif
                 </a>
-                <a href="{{ route('orders.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('orders.*') ? 'text-amber-400' : 'text-zinc-300' }}">Pesanan</a>
+                <a href="{{ route('orders.index') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('orders.*') ? 'text-[#D2FF28]' : 'text-zinc-300' }}">Pesanan</a>
                 @if (auth()->user()->hasRole('pembeli'))
-                    <a href="{{ route('custom-request.create') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('custom-request.*') ? 'text-amber-400' : 'text-zinc-300' }}">Custom Request</a>
-                    <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('dashboard') ? 'text-amber-400' : 'text-zinc-300' }}">Dashboard</a>
-                    <a href="{{ route('profile') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('profile*') ? 'text-amber-400' : 'text-zinc-300' }}">Profil</a>
+                    <a href="{{ route('custom-request.create') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('custom-request.*') ? 'text-[#D2FF28]' : 'text-zinc-300' }}">Custom Request</a>
+                    <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('dashboard') ? 'text-[#D2FF28]' : 'text-zinc-300' }}">Dashboard</a>
+                    <a href="{{ route('profile') }}" class="px-3 py-2 rounded-md hover:bg-white/5 {{ request()->routeIs('profile*') ? 'text-[#D2FF28]' : 'text-zinc-300' }}">Profil</a>
                 @endif
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="px-3 py-2 rounded-md text-zinc-300 hover:bg-white/5">Admin</a>
@@ -45,7 +45,7 @@
                     <button class="px-3 py-2 rounded-md text-zinc-400 hover:bg-white/5">Keluar</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="ml-2 px-4 py-2 rounded-md bg-amber-500 text-zinc-950 font-semibold hover:bg-amber-400">Masuk</a>
+                <a href="{{ route('login') }}" class="ml-2 px-4 py-2 rounded-md bg-[#D2FF28] text-zinc-950 font-semibold hover:bg-[#C4F01A]">Masuk</a>
             @endauth
         </div>
 
@@ -57,7 +57,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
                     @if($cartCount = auth()->user()?->cart?->totalQuantity())
-                        <span class="absolute top-1 right-1 rounded-full bg-amber-500 px-1.5 py-0.2 text-[10px] font-bold text-zinc-950">{{ $cartCount }}</span>
+                        <span class="absolute top-1 right-1 rounded-full bg-[#D2FF28] px-1.5 py-0.2 text-[10px] font-bold text-zinc-950">{{ $cartCount }}</span>
                     @endif
                 </a>
             @endauth
@@ -71,25 +71,25 @@
 
     {{-- Mobile/Tablet Navigation Dropdown Menu (< 1024px) --}}
     <div id="public-mobile-nav" class="hidden lg:hidden border-t border-white/10 bg-zinc-950 px-4 py-3 space-y-1">
-        <a href="{{ route('home') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('home') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Beranda</a>
-        <a href="{{ route('services.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('services.*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Layanan</a>
-        <a href="{{ route('inventory.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('inventory.*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Barang</a>
-        <a href="{{ route('gallery.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('gallery.*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Galeri</a>
+        <a href="{{ route('home') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('home') ? 'bg-[#D2FF28]/15 text-[#D2FF28] font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Beranda</a>
+        <a href="{{ route('services.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('services.*') ? 'bg-[#D2FF28]/15 text-[#D2FF28] font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Layanan</a>
+        <a href="{{ route('inventory.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('inventory.*') ? 'bg-[#D2FF28]/15 text-[#D2FF28] font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Barang</a>
+        <a href="{{ route('gallery.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('gallery.*') ? 'bg-[#D2FF28]/15 text-[#D2FF28] font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Galeri</a>
         <a href="{{ route('home') }}#lokasi-bengkel" class="block px-3 py-2 rounded-md text-sm text-zinc-300 hover:bg-white/5">Tentang/Kontak</a>
         @auth
             @if (auth()->user()->hasRole('pembeli'))
-                <a href="{{ route('custom-request.create') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('custom-request.*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Custom Request</a>
-                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('dashboard') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Dashboard</a>
+                <a href="{{ route('custom-request.create') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('custom-request.*') ? 'bg-[#D2FF28]/15 text-[#D2FF28] font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Custom Request</a>
+                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('dashboard') ? 'bg-[#D2FF28]/15 text-[#D2FF28] font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Dashboard</a>
             @endif
-            <a href="{{ route('cart.index') }}" class="flex items-center justify-between px-3 py-2 rounded-md text-sm {{ request()->routeIs('cart.*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">
+            <a href="{{ route('cart.index') }}" class="flex items-center justify-between px-3 py-2 rounded-md text-sm {{ request()->routeIs('cart.*') ? 'bg-[#D2FF28]/15 text-[#D2FF28] font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">
                 <span>Keranjang</span>
                 @if($cartCount)
-                    <span class="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-zinc-950">{{ $cartCount }}</span>
+                    <span class="rounded-full bg-[#D2FF28] px-2 py-0.5 text-xs font-bold text-zinc-950">{{ $cartCount }}</span>
                 @endif
             </a>
-            <a href="{{ route('orders.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('orders.*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Pesanan</a>
+            <a href="{{ route('orders.index') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('orders.*') ? 'bg-[#D2FF28]/15 text-[#D2FF28] font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Pesanan</a>
             @if (auth()->user()->hasRole('pembeli'))
-                <a href="{{ route('profile') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('profile*') ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Profil</a>
+                <a href="{{ route('profile') }}" class="block px-3 py-2 rounded-md text-sm {{ request()->routeIs('profile*') ? 'bg-[#D2FF28]/15 text-[#D2FF28] font-semibold' : 'text-zinc-300 hover:bg-white/5' }}">Profil</a>
             @endif
             @if (auth()->user()->isAdmin())
                 <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-md text-sm text-zinc-300 hover:bg-white/5">Admin</a>
@@ -101,7 +101,7 @@
             </div>
         @else
             <div class="pt-1">
-                <a href="{{ route('login') }}" class="block text-center px-4 py-2 rounded-md bg-amber-500 text-zinc-950 font-semibold hover:bg-amber-400">Masuk</a>
+                <a href="{{ route('login') }}" class="block text-center px-4 py-2 rounded-md bg-[#D2FF28] text-zinc-950 font-semibold hover:bg-[#C4F01A]">Masuk</a>
             </div>
         @endauth
     </div>

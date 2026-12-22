@@ -36,3 +36,4 @@ class GalleryCategorySeeder extends Seeder
         }
     }
 }
+

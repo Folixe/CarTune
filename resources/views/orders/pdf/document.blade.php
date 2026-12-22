@@ -3,199 +3,220 @@
 <head>
     <meta charset="utf-8">
     <title>Nota & Tiket Pengambilan — {{ $order->order_number }}</title>
+    @php
+        $shopName = \App\Models\BusinessSetting::get('shop_name', 'CarTune SCA');
+        $shopTagline = \App\Models\BusinessSetting::get('shop_tagline', 'SCA Audio Purwokerto');
+        $shopAddress = \App\Models\BusinessSetting::get('shop_address', 'Jl. Moch. Besar No. 12, Kutasari, Purwokerto, Jawa Tengah');
+        $shopWhatsapp = \App\Models\BusinessSetting::get('whatsapp_number', '0812-3456-7890');
+        $operatingHours = \App\Models\BusinessSetting::get('operating_hours', 'Senin – Sabtu, 08:30 – 17:00 WIB');
+        $customerPhone = $order->customer_phone ?: ($order->user?->phone ?? '-');
+        $serviceDate = $order->queue_number
+            ? \Carbon\Carbon::parse($order->service_date ?: $order->workshopBooking?->booking_date)
+            : null;
+    @endphp
     <style>
+        /* A4 portrait, normal reading sizes (pt) and CarTune brand palette:
+           ink #141414, lime #D2FF28, olive #556614, cream #F4F5EC. */
         @page {
             size: a4 portrait;
-            margin: 15mm 15mm 15mm 15mm;
+            margin: 13mm 15mm 12mm 15mm;
         }
 
         body {
-            font-family: 'DejaVu Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            font-size: 11px;
-            line-height: 1.45;
-            color: #27272a;
+            font-family: 'DejaVu Sans', Helvetica, Arial, sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.3;
+            color: #24271D;
             margin: 0;
             padding: 0;
         }
 
-        .page {
-            position: relative;
-            width: 100%;
+        table {
+            border-collapse: collapse;
         }
 
         .page-break {
             page-break-after: always;
         }
 
-        /* Header Branding */
-        .header-table {
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .muted { color: #66665E; }
+
+        /* Header */
+        .brand-bar {
             width: 100%;
-            border-bottom: 2px solid #e4e4e7;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
+            background-color: #141414;
+            color: #FFFFFF;
+        }
+
+        .brand-bar td {
+            padding: 10pt 12pt;
+            vertical-align: middle;
         }
 
         .brand-title {
-            font-size: 20px;
+            font-size: 17pt;
             font-weight: bold;
-            color: #09090b;
-            letter-spacing: 0.5px;
+            color: #D2FF28;
             margin: 0;
+            letter-spacing: 0.3pt;
         }
 
         .brand-subtitle {
-            font-size: 11px;
-            font-weight: 600;
-            color: #f59e0b;
-            margin: 2px 0 4px 0;
+            font-size: 9.5pt;
+            font-weight: bold;
+            color: #FFFFFF;
+            margin-top: 1pt;
         }
 
         .brand-contact {
-            font-size: 9.5px;
-            color: #71717a;
-            line-height: 1.35;
-        }
-
-        .doc-badge {
-            text-align: right;
-            vertical-align: top;
+            font-size: 8pt;
+            color: #C9CBC0;
+            margin-top: 3pt;
+            line-height: 1.4;
         }
 
         .doc-type {
-            font-size: 14px;
+            font-size: 13pt;
             font-weight: bold;
-            color: #09090b;
+            color: #FFFFFF;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 1pt;
+        }
+
+        .doc-number {
+            font-size: 9pt;
+            color: #C9CBC0;
+            margin-top: 2pt;
+        }
+
+        .doc-number strong {
+            color: #FFFFFF;
+            font-size: 10pt;
         }
 
         .doc-status {
             display: inline-block;
-            margin-top: 5px;
-            padding: 3px 10px;
-            background-color: #dcfce7;
-            color: #166534;
-            border: 1px solid #86efac;
-            border-radius: 4px;
-            font-size: 10px;
+            margin-top: 6pt;
+            padding: 3pt 9pt;
+            background-color: #D2FF28;
+            color: #141414;
+            border-radius: 3pt;
+            font-size: 8.5pt;
             font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.5pt;
         }
 
-        /* Metadata Two-Column Grid */
+        .accent-rule {
+            height: 4pt;
+            background-color: #D2FF28;
+            margin-bottom: 12pt;
+        }
+
+        .section-title {
+            font-size: 9pt;
+            font-weight: bold;
+            color: #556614;
+            text-transform: uppercase;
+            letter-spacing: 0.8pt;
+            margin: 0 0 6pt 0;
+        }
+
+        /* Metadata */
         .meta-table {
             width: 100%;
-            margin-bottom: 14px;
-            border-collapse: collapse;
+            margin-bottom: 12pt;
         }
 
         .meta-box {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 10px 12px;
+            background-color: #F7F7F2;
+            border: 1pt solid #D8DACD;
+            padding: 8pt 10pt;
             vertical-align: top;
-        }
-
-        .meta-box h4 {
-            margin: 0 0 6px 0;
-            font-size: 10px;
-            font-weight: bold;
-            text-transform: uppercase;
-            color: #64748b;
-            letter-spacing: 0.5px;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 3px;
+            width: 48%;
         }
 
         .meta-row {
-            margin-bottom: 3px;
-            font-size: 10.5px;
+            width: 100%;
+            font-size: 9pt;
+        }
+
+        .meta-row td {
+            padding: 1pt 0;
+            vertical-align: top;
         }
 
         .meta-label {
-            color: #64748b;
-            display: inline-block;
-            width: 110px;
+            color: #66665E;
+            width: 34%;
+            white-space: nowrap;
         }
 
         .meta-value {
-            font-weight: 600;
-            color: #0f172a;
+            font-weight: bold;
+            color: #141414;
         }
 
-        /* Items Table */
+        /* Items */
         .items-table {
             width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 14px;
+            margin-bottom: 14pt;
         }
 
         .items-table th {
-            background-color: #09090b;
-            color: #ffffff;
-            font-size: 9.5px;
+            background-color: #141414;
+            color: #FFFFFF;
+            font-size: 8.5pt;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 7px 10px;
+            letter-spacing: 0.5pt;
+            padding: 7pt 8pt;
             text-align: left;
         }
 
-        .items-table th.text-right {
-            text-align: right;
-        }
-
-        .items-table th.text-center {
-            text-align: center;
-        }
-
         .items-table td {
-            padding: 8px 10px;
-            border-bottom: 1px solid #e4e4e7;
-            font-size: 10px;
+            padding: 6pt 8pt;
+            border-bottom: 1pt solid #E6E7DF;
+            font-size: 9pt;
             vertical-align: middle;
         }
 
-        .items-table td.text-right {
-            text-align: right;
-        }
+        .items-table th.text-right,
+        .items-table td.text-right { text-align: right; }
 
-        .items-table td.text-center {
-            text-align: center;
-        }
+        .items-table th.text-center,
+        .items-table td.text-center { text-align: center; }
 
         .item-type-badge {
             display: inline-block;
-            padding: 1px 6px;
-            font-size: 8.5px;
+            padding: 1pt 6pt;
+            font-size: 7.5pt;
             font-weight: bold;
-            border-radius: 3px;
+            border-radius: 2pt;
             text-transform: uppercase;
         }
 
         .type-product {
-            background-color: #e0f2fe;
-            color: #0369a1;
+            background-color: #E5E6DD;
+            color: #3A3D33;
         }
 
         .type-service {
-            background-color: #fef3c7;
-            color: #92400e;
+            background-color: #EEF6D0;
+            color: #556614;
         }
 
-        /* Totals Area */
+        /* Totals */
         .summary-table {
             width: 100%;
-            margin-bottom: 14px;
-            border-collapse: collapse;
+            margin-bottom: 12pt;
         }
 
         .summary-notes {
             vertical-align: top;
             width: 55%;
-            padding-right: 15px;
+            padding-right: 14pt;
         }
 
         .summary-totals {
@@ -204,233 +225,252 @@
         }
 
         .notes-card {
-            background-color: #fafafa;
-            border: 1px solid #f4f4f5;
-            border-radius: 6px;
-            padding: 8px 10px;
-            font-size: 9.5px;
-            color: #52525b;
+            background-color: #F7F7F2;
+            border-left: 3pt solid #D2FF28;
+            padding: 8pt 10pt;
+            font-size: 9pt;
+            color: #3A3D33;
         }
 
         .notes-card strong {
-            color: #18181b;
+            color: #141414;
         }
 
         .totals-table {
             width: 100%;
-            border-collapse: collapse;
         }
 
         .totals-table td {
-            padding: 4px 6px;
-            font-size: 10.5px;
-        }
-
-        .totals-table tr.total-row {
-            border-top: 2px solid #09090b;
-            font-size: 12px;
-            font-weight: bold;
-            color: #09090b;
+            padding: 4pt 6pt;
+            font-size: 10pt;
         }
 
         .totals-table tr.total-row td {
-            padding-top: 6px;
-        }
-
-        /* Payment Details Box */
-        .payment-box {
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            background-color: #f8fafc;
-            padding: 10px 12px;
-            margin-bottom: 14px;
-        }
-
-        .payment-box-title {
-            font-size: 10.5px;
+            background-color: #141414;
+            color: #D2FF28;
+            font-size: 12pt;
             font-weight: bold;
-            color: #0f172a;
-            margin: 0 0 6px 0;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            padding: 8pt 8pt;
+        }
+
+        /* Payment */
+        .payment-box {
+            border: 1pt solid #D8DACD;
+            padding: 8pt 10pt;
+            margin-bottom: 12pt;
         }
 
         .payment-grid {
             width: 100%;
-            border-collapse: collapse;
         }
 
         .payment-grid td {
-            font-size: 10px;
-            padding: 2px 0;
+            font-size: 9pt;
+            padding: 2pt 0;
+            vertical-align: top;
         }
 
-        /* Page 1 Footer */
+        .payment-grid .label {
+            color: #66665E;
+            width: 22%;
+        }
+
+        .payment-grid .value {
+            font-weight: bold;
+            color: #141414;
+            width: 28%;
+        }
+
         .footer-note {
-            border-top: 1px dashed #d4d4d8;
-            padding-top: 8px;
-            font-size: 8.5px;
-            color: #71717a;
+            border-top: 1pt dashed #C8CCBB;
+            padding-top: 9pt;
+            font-size: 8.5pt;
+            color: #66665E;
             text-align: center;
-            line-height: 1.4;
+            line-height: 1.5;
         }
 
-        /* ========================================================
-           PAGE 2 — TIKET PENGAMBILAN (WORKSHOP PICKUP PASS)
-           ======================================================== */
+        /* Page 2 — workshop ticket */
         .ticket-header {
             text-align: center;
-            border-bottom: 2px solid #f59e0b;
-            padding-bottom: 12px;
-            margin-bottom: 16px;
+            padding-bottom: 7pt;
+            margin-bottom: 10pt;
+            border-bottom: 3pt solid #D2FF28;
         }
 
         .ticket-super {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            color: #d97706;
+            font-size: 8.5pt;
+            font-weight: bold;
+            letter-spacing: 1.5pt;
+            color: #556614;
             text-transform: uppercase;
-            margin-bottom: 2px;
         }
 
         .ticket-title {
-            font-size: 22px;
-            font-weight: 900;
-            color: #09090b;
-            letter-spacing: 1px;
-            margin: 0;
+            font-size: 18pt;
+            font-weight: bold;
+            color: #141414;
+            letter-spacing: 0.8pt;
+            margin: 2pt 0 0 0;
         }
 
         .ticket-subtitle {
-            font-size: 10px;
-            color: #71717a;
-            margin-top: 3px;
+            font-size: 9pt;
+            color: #66665E;
+            margin-top: 3pt;
         }
 
-        /* Big Pickup Pass Box */
-        .pickup-hero-card {
-            border: 2px dashed #f59e0b;
-            background-color: #fffbeb;
-            border-radius: 10px;
-            padding: 16px 20px;
+        .queue-card {
+            background-color: #141414;
+            color: #FFFFFF;
             text-align: center;
-            margin-bottom: 16px;
+            padding: 7pt 16pt;
+            margin-bottom: 10pt;
         }
 
-        .pickup-hero-label {
-            font-size: 11px;
-            font-weight: 700;
-            color: #b45309;
+        .queue-label {
+            font-size: 9pt;
+            font-weight: bold;
+            color: #D2FF28;
+            letter-spacing: 1.5pt;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
-            margin-bottom: 4px;
         }
 
-        .pickup-hero-code {
-            font-family: 'DejaVu Sans', 'Courier New', monospace;
-            font-size: 38px;
-            font-weight: 900;
-            color: #09090b;
-            letter-spacing: 8px;
-            margin: 6px 0;
+        .queue-number {
+            font-size: 26pt;
+            font-weight: bold;
+            color: #FFFFFF;
+            letter-spacing: 5pt;
+            margin: 2pt 0;
         }
 
-        .pickup-hero-instruction {
-            font-size: 10px;
-            color: #92400e;
-            font-weight: 600;
+        .queue-meta {
+            font-size: 9pt;
+            color: #C9CBC0;
         }
 
-        /* Ticket Info Grid */
+        .queue-meta strong {
+            color: #FFFFFF;
+        }
+
         .ticket-grid {
             width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 14px;
+            margin-bottom: 10pt;
         }
 
         .ticket-card {
-            background-color: #ffffff;
-            border: 1px solid #e4e4e7;
-            border-radius: 8px;
-            padding: 10px 14px;
+            border: 1pt solid #D8DACD;
+            padding: 8pt 10pt;
             vertical-align: top;
             width: 48%;
         }
 
         .ticket-card h4 {
-            margin: 0 0 6px 0;
-            font-size: 10.5px;
+            margin: 0 0 6pt 0;
+            font-size: 9pt;
             font-weight: bold;
-            color: #09090b;
+            color: #141414;
             text-transform: uppercase;
-            border-bottom: 1px solid #f4f4f5;
-            padding-bottom: 4px;
+            border-bottom: 1pt solid #E6E7DF;
+            padding-bottom: 4pt;
         }
 
-        .ticket-card-content {
-            font-size: 10px;
-            line-height: 1.5;
-            color: #3f3f46;
+        .kv {
+            font-size: 9pt;
+            color: #3A3D33;
+            margin-bottom: 4pt;
+            line-height: 1.25;
         }
 
-        .ticket-card-content strong {
-            color: #09090b;
+        .kv .k {
+            display: block;
+            font-size: 8pt;
+            color: #66665E;
+            text-transform: uppercase;
+            letter-spacing: 0.3pt;
         }
 
-        /* Workshop Booking Card (if exists) */
+        .kv .v {
+            font-weight: bold;
+            color: #141414;
+        }
+
         .workshop-schedule-card {
-            background-color: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            border-radius: 8px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
+            background-color: #F7F7F2;
+            border-left: 3pt solid #D2FF28;
+            padding: 7pt 10pt;
+            margin-bottom: 10pt;
         }
 
-        .workshop-schedule-card h4 {
-            margin: 0 0 6px 0;
-            font-size: 11px;
+        .workshop-schedule-card table {
+            width: 100%;
+            font-size: 9.5pt;
+        }
+
+        .workshop-schedule-card td {
+            padding: 2pt 0;
+        }
+
+        .workshop-schedule-card .label {
+            width: 28%;
+            color: #556614;
             font-weight: bold;
-            color: #166534;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
 
-        /* Pickup Items Checklist Table */
+        .workshop-schedule-card .value {
+            font-weight: bold;
+            color: #141414;
+        }
+
         .pickup-items-table {
             width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 14px;
+            margin-bottom: 12pt;
         }
 
         .pickup-items-table th {
-            background-color: #27272a;
-            color: #ffffff;
-            font-size: 9.5px;
-            padding: 6px 10px;
+            background-color: #141414;
+            color: #FFFFFF;
+            font-size: 8.5pt;
+            padding: 6pt 8pt;
             text-align: left;
             text-transform: uppercase;
         }
 
         .pickup-items-table td {
-            padding: 6px 10px;
-            border-bottom: 1px solid #e4e4e7;
-            font-size: 10px;
+            padding: 6pt 8pt;
+            border-bottom: 1pt solid #E6E7DF;
+            font-size: 9.5pt;
+        }
+
+        .signature-table {
+            width: 100%;
+            margin-top: 4pt;
+        }
+
+        .signature-table td {
+            width: 45%;
+            text-align: center;
+            font-size: 9.5pt;
+            color: #3A3D33;
+            vertical-align: top;
+        }
+
+        .signature-space {
+            height: 26pt;
         }
 
         .rules-box {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 8px 12px;
-            font-size: 9px;
-            color: #475569;
-            line-height: 1.45;
-            margin-top: 10px;
+            background-color: #F7F7F2;
+            border: 1pt solid #E6E7DF;
+            padding: 8pt 12pt;
+            font-size: 8.5pt;
+            color: #3A3D33;
+            line-height: 1.4;
+            margin-top: 10pt;
         }
 
         .rules-box ol {
-            margin: 4px 0 0 16px;
+            margin: 3pt 0 0 14pt;
             padding: 0;
         }
     </style>
@@ -440,109 +480,76 @@
     {{-- ======================================================== --}}
     {{-- BAGIAN 1 — NOTA PESANAN (INVOICE / RECEIPT)              --}}
     {{-- ======================================================== --}}
-    <div class="page">
-        {{-- Header Branding --}}
-        <table class="header-table">
+    <div>
+        <table class="brand-bar">
             <tr>
-                <td style="width: 60%; vertical-align: top;">
-                    <h1 class="brand-title">{{ \App\Models\BusinessSetting::get('shop_name', 'CarTune SCA') }}</h1>
-                    <div class="brand-subtitle">{{ \App\Models\BusinessSetting::get('shop_tagline', 'SCA Audio Purwokerto') }}</div>
+                <td style="width: 60%;">
+                    <h1 class="brand-title">{{ $shopName }}</h1>
+                    <div class="brand-subtitle">{{ $shopTagline }}</div>
                     <div class="brand-contact">
-                        {{ \App\Models\BusinessSetting::get('shop_address', 'Jl. Moch. Besar No. 12, Kutasari, Purwokerto, Jawa Tengah') }}<br>
-                        Telepon/WA: {{ \App\Models\BusinessSetting::get('whatsapp_number', '0812-3456-7890') }} | Jam Operasional: {{ \App\Models\BusinessSetting::get('operating_hours', 'Senin – Sabtu, 08:30 – 17:00 WIB') }}
+                        {{ $shopAddress }}<br>
+                        Telepon/WA: {{ $shopWhatsapp }} &bull; {{ $operatingHours }}
                     </div>
                 </td>
-                <td class="doc-badge" style="width: 40%;">
+                <td class="text-right" style="width: 40%;">
                     <div class="doc-type">Nota Pesanan</div>
-                    <div style="font-size: 9.5px; color: #71717a; margin-top: 2px;">
-                        No: <strong style="color: #09090b; font-size: 11px;">{{ $order->order_number }}</strong>
-                    </div>
+                    <div class="doc-number">No: <strong>{{ $order->order_number }}</strong></div>
                     @if ($order->queue_number)
-                        <div style="font-size: 10px; color: #d97706; margin-top: 3px; font-weight: bold;">
-                            No. Antrean: <strong style="font-family: monospace; font-size: 13px; color: #09090b;">#{{ $order->formatted_queue_number }}</strong>
-                        </div>
+                        <div class="doc-number">No. Antrean: <strong>#{{ $order->formatted_queue_number }}</strong></div>
                     @endif
-                    <div class="doc-status">
-                        LUNAS &bull; TERVERIFIKASI
-                    </div>
+                    <div class="doc-status">LUNAS &bull; TERVERIFIKASI</div>
                 </td>
             </tr>
         </table>
+        <div class="accent-rule"></div>
 
         {{-- Metadata Order & Customer --}}
         <table class="meta-table">
             <tr>
-                <td class="meta-box" style="width: 48%;">
-                    <h4>Informasi Pesanan</h4>
-                    <div class="meta-row">
-                        <span class="meta-label">Nomor Pesanan:</span>
-                        <span class="meta-value">{{ $order->order_number }}</span>
-                    </div>
-                    @if ($order->queue_number)
-                        <div class="meta-row">
-                            <span class="meta-label">Nomor Antrean:</span>
-                            <span class="meta-value" style="color: #d97706; font-weight: bold;">#{{ $order->formatted_queue_number }}</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Tanggal Layanan:</span>
-                            <span class="meta-value">{{ \Carbon\Carbon::parse($order->service_date ?: $order->workshopBooking?->booking_date)->translatedFormat('d F Y') }}</span>
-                        </div>
-                    @endif
-                    <div class="meta-row">
-                        <span class="meta-label">Tanggal Pesanan:</span>
-                        <span class="meta-value">{{ $order->created_at->translatedFormat('d F Y, H:i') }} WIB</span>
-                    </div>
-                    <div class="meta-row">
-                        <span class="meta-label">Status Pesanan:</span>
-                        <span class="meta-value">{{ $order->status_label }}</span>
-                    </div>
-                    <div class="meta-row">
-                        <span class="meta-label">Lokasi Pengerjaan:</span>
-                        <span class="meta-value" style="color: #16a34a;">Workshop SCA Audio</span>
-                    </div>
+                <td class="meta-box">
+                    <div class="section-title">Informasi Pesanan</div>
+                    <table class="meta-row">
+                        <tr><td class="meta-label">No. Pesanan</td><td class="meta-value">{{ $order->order_number }}</td></tr>
+                        @if ($order->queue_number)
+                            <tr><td class="meta-label">No. Antrean</td><td class="meta-value" style="color: #556614;">#{{ $order->formatted_queue_number }}</td></tr>
+                            <tr><td class="meta-label">Tgl Layanan</td><td class="meta-value">{{ $serviceDate->translatedFormat('d F Y') }}</td></tr>
+                        @endif
+                        <tr><td class="meta-label">Tgl Pesanan</td><td class="meta-value">{{ $order->created_at->translatedFormat('d M Y, H:i') }} WIB</td></tr>
+                        <tr><td class="meta-label">Status</td><td class="meta-value">{{ $order->status_label }}</td></tr>
+                        <tr><td class="meta-label">Lokasi</td><td class="meta-value">Workshop SCA Audio</td></tr>
+                    </table>
                 </td>
                 <td style="width: 4%;"></td>
-                <td class="meta-box" style="width: 48%;">
-                    <h4>Informasi Pelanggan</h4>
-                    <div class="meta-row">
-                        <span class="meta-label">Nama Pelanggan:</span>
-                        <span class="meta-value">{{ $order->customer_name }}</span>
-                    </div>
-                    <div class="meta-row">
-                        <span class="meta-label">No. WhatsApp / Telp:</span>
-                        <span class="meta-value">{{ $order->customer_phone ?: ($order->user?->phone ?? '-') }}</span>
-                    </div>
-                    <div class="meta-row">
-                        <span class="meta-label">Email Akun:</span>
-                        <span class="meta-value">{{ $order->user?->email ?? '-' }}</span>
-                    </div>
-                    <div class="meta-row">
-                        <span class="meta-label">Lokasi Workshop:</span>
-                        <span class="meta-value">SCA Audio Purwokerto</span>
-                    </div>
+                <td class="meta-box">
+                    <div class="section-title">Informasi Pelanggan</div>
+                    <table class="meta-row">
+                        <tr><td class="meta-label">Nama</td><td class="meta-value">{{ $order->customer_name }}</td></tr>
+                        <tr><td class="meta-label">WhatsApp</td><td class="meta-value">{{ $customerPhone }}</td></tr>
+                        <tr><td class="meta-label">Email</td><td class="meta-value">{{ $order->user?->email ?? '-' }}</td></tr>
+                        <tr><td class="meta-label">Workshop</td><td class="meta-value">SCA Audio Purwokerto</td></tr>
+                    </table>
                 </td>
             </tr>
         </table>
 
         {{-- Tabel Item Pesanan (Historical Snapshot) --}}
+        <div class="section-title">Rincian Item</div>
         <table class="items-table">
             <thead>
                 <tr>
-                    <th style="width: 5%;" class="text-center">No</th>
-                    <th style="width: 48%;">Jasa / Layanan</th>
-                    <th style="width: 14%;" class="text-center">Tipe</th>
+                    <th style="width: 6%;" class="text-center">No</th>
+                    <th style="width: 40%;">Jasa / Layanan</th>
+                    <th style="width: 16%;" class="text-center">Tipe</th>
                     <th style="width: 8%;" class="text-center">Qty</th>
-                    <th style="width: 12%;" class="text-right">Harga</th>
-                    <th style="width: 13%;" class="text-right">Subtotal</th>
+                    <th style="width: 15%;" class="text-right">Harga</th>
+                    <th style="width: 15%;" class="text-right">Subtotal</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($order->items as $index => $item)
                     <tr>
                         <td class="text-center">{{ $index + 1 }}</td>
-                        <td>
-                            <strong>{{ $item->item_name }}</strong>
-                        </td>
+                        <td><strong>{{ $item->item_name }}</strong></td>
                         <td class="text-center">
                             @if ($item->isProduct())
                                 <span class="item-type-badge type-product">Produk</span>
@@ -562,26 +569,24 @@
         <table class="summary-table">
             <tr>
                 <td class="summary-notes">
-                    @if ($order->notes)
-                        <div class="notes-card">
+                    <div class="notes-card">
+                        @if ($order->notes)
                             <strong>Catatan Pemesan:</strong><br>
                             {{ $order->notes }}
-                        </div>
-                    @else
-                        <div class="notes-card">
+                        @else
                             <strong>Informasi Pengerjaan Workshop:</strong><br>
                             Layanan dikerjakan langsung oleh teknisi profesional di workshop SCA Audio Purwokerto sesuai jadwal yang telah dikonfirmasi.
-                        </div>
-                    @endif
+                        @endif
+                    </div>
                 </td>
                 <td class="summary-totals">
                     <table class="totals-table">
                         <tr>
-                            <td class="meta-label">Subtotal Layanan:</td>
+                            <td class="muted">Subtotal Layanan</td>
                             <td class="text-right">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</td>
                         </tr>
                         <tr class="total-row">
-                            <td>Total Tagihan:</td>
+                            <td>Total Tagihan</td>
                             <td class="text-right">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
                         </tr>
                     </table>
@@ -592,28 +597,28 @@
         {{-- Payment Details Snapshot --}}
         @if ($payment)
             <div class="payment-box">
-                <div class="payment-box-title">Rincian Pembayaran (Terverifikasi)</div>
+                <div class="section-title">Rincian Pembayaran (Terverifikasi)</div>
                 <table class="payment-grid">
                     <tr>
-                        <td style="width: 25%; color: #64748b;">Metode Pembayaran:</td>
-                        <td style="width: 25%; font-weight: bold;">{{ $payment->method_label }}</td>
-                        <td style="width: 25%; color: #64748b;">Status Pembayaran:</td>
-                        <td style="width: 25%; font-weight: bold; color: #166534;">{{ $payment->status_label }}</td>
+                        <td class="label">Metode</td>
+                        <td class="value">{{ $payment->method_label }}</td>
+                        <td class="label">Status</td>
+                        <td class="value" style="color: #556614;">{{ $payment->status_label }}</td>
                     </tr>
                     <tr>
-                        <td style="color: #64748b;">Jumlah Dibayar:</td>
-                        <td style="font-weight: bold;">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
-                        <td style="color: #64748b;">Waktu Verifikasi:</td>
-                        <td style="font-weight: bold;">
+                        <td class="label">Jumlah Dibayar</td>
+                        <td class="value">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
+                        <td class="label">Waktu Verifikasi</td>
+                        <td class="value">
                             {{ $payment->verified_at ? $payment->verified_at->translatedFormat('d M Y, H:i') . ' WIB' : ($payment->paid_at ? $payment->paid_at->translatedFormat('d M Y, H:i') . ' WIB' : '-') }}
                         </td>
                     </tr>
                     @if ($payment->isTransfer())
                         <tr>
-                            <td style="color: #64748b;">Bank Tujuan:</td>
-                            <td style="font-weight: bold;">{{ $payment->bank_name ?: '-' }}</td>
-                            <td style="color: #64748b;">No. Rekening / A.N:</td>
-                            <td style="font-weight: bold;">{{ $payment->account_number ?: '-' }} ({{ $payment->account_name ?: '-' }})</td>
+                            <td class="label">Bank Tujuan</td>
+                            <td class="value">{{ $payment->bank_name ?: '-' }}</td>
+                            <td class="label">No. Rek / A.N</td>
+                            <td class="value">{{ $payment->account_number ?: '-' }} ({{ $payment->account_name ?: '-' }})</td>
                         </tr>
                     @endif
                 </table>
@@ -622,158 +627,121 @@
 
         {{-- Footer Nota --}}
         <div class="footer-note">
-            Nota ini merupakan bukti transaksi pembayaran yang sah di CarTune SCA.<br>
-            Untuk informasi jadwal pengerjaan dan serah terima kendaraan di bengkel, silakan gunakan <strong>Tiket Pengerjaan Workshop</strong> pada halaman berikutnya.
+            Nota ini merupakan bukti transaksi pembayaran yang sah di {{ $shopName }}.<br>
+            Untuk jadwal pengerjaan dan serah terima kendaraan di bengkel, gunakan <strong>Tiket Pengerjaan Workshop</strong> pada halaman berikutnya.
         </div>
     </div>
 
-    {{-- Page Break --}}
     <div class="page-break"></div>
 
     {{-- ======================================================== --}}
     {{-- BAGIAN 2 — TIKET & INFORMASI PENGERJAAN WORKSHOP         --}}
     {{-- ======================================================== --}}
-    <div class="page">
-        {{-- Ticket Header --}}
+    <div>
         <div class="ticket-header">
-            <div class="ticket-super">CarTune SCA &bull; Workshop Service Ticket</div>
+            <div class="ticket-super">{{ $shopName }} &bull; Workshop Service Ticket</div>
             <h2 class="ticket-title">TIKET PENGERJAAN WORKSHOP</h2>
-            <div class="ticket-subtitle">Tunjukkan lembar tiket ini kepada staf bengkel saat kedatangan atau serah terima pengerjaan</div>
+            <div class="ticket-subtitle">Tunjukkan tiket ini kepada staf bengkel saat kedatangan atau serah terima pengerjaan</div>
         </div>
 
         @if ($order->queue_number)
-            {{-- Big Daily Queue Number Card --}}
-            <div style="border: 2px solid #f59e0b; background-color: #fffbeb; border-radius: 10px; padding: 14px 20px; text-align: center; margin-bottom: 14px;">
-                <div style="font-size: 11px; font-weight: bold; color: #b45309; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 3px;">
-                    NOMOR ANTREAN LAYANAN WORKSHOP
-                </div>
-                <div style="font-family: 'DejaVu Sans', 'Courier New', monospace; font-size: 38px; font-weight: 900; color: #09090b; letter-spacing: 6px; margin: 4px 0;">
-                    #{{ $order->formatted_queue_number }}
-                </div>
-                <div style="font-size: 10px; color: #92400e; font-weight: 600;">
-                    Tanggal Layanan: <strong>{{ \Carbon\Carbon::parse($order->service_date ?: $order->workshopBooking?->booking_date)->translatedFormat('l, d F Y') }}</strong> &bull; Nomor Order: <strong>{{ $order->order_number }}</strong>
+            <div class="queue-card">
+                <div class="queue-label">Nomor Antrean Layanan Workshop</div>
+                <div class="queue-number">#{{ $order->formatted_queue_number }}</div>
+                <div class="queue-meta">
+                    Tanggal Layanan: <strong>{{ $serviceDate->translatedFormat('l, d F Y') }}</strong> &bull; Nomor Order: <strong>{{ $order->order_number }}</strong>
                 </div>
             </div>
         @endif
 
-        {{-- Hero Identification Card --}}
-        <div class="pickup-hero-card">
-            <div class="pickup-hero-label">IDENTITAS PEMESAN LAYANAN</div>
-            <div class="pickup-hero-name" style="font-size: 20px; font-weight: 800; color: #09090b; margin: 4px 0;">
-                {{ $order->customer_name }}
-            </div>
-            <div class="pickup-hero-instruction">
-                No. HP / WhatsApp: <strong>{{ $order->customer_phone ?: ($order->user?->phone ?? '-') }}</strong> &bull; No. Pesanan: <strong>{{ $order->order_number }}</strong> &bull; Status: <strong>LUNAS</strong>
-            </div>
-        </div>
-
-        {{-- Two-Column Ticket Info Grid --}}
         <table class="ticket-grid">
             <tr>
                 <td class="ticket-card">
                     <h4>Identitas Pelanggan</h4>
-                    <div class="ticket-card-content">
-                        <strong>Nama Pemesan:</strong><br>
-                        {{ $order->customer_name }}<br><br>
-                        @if ($order->queue_number)
-                            <strong>Nomor Antrean:</strong><br>
-                            <span style="font-family: monospace; font-size: 12px; font-weight: bold; color: #d97706;">#{{ $order->formatted_queue_number }}</span> (Tgl Layanan: {{ \Carbon\Carbon::parse($order->service_date ?: $order->workshopBooking?->booking_date)->translatedFormat('d/m/Y') }})<br><br>
-                        @endif
-                        <strong>No. WhatsApp / Telepon:</strong><br>
-                        {{ $order->customer_phone ?: ($order->user?->phone ?? '-') }}<br><br>
-                        <strong>Tanggal Pesanan:</strong><br>
-                        {{ $order->created_at->translatedFormat('d F Y, H:i') }} WIB
-                    </div>
+                    <div class="kv"><span class="k">Nama Pemesan</span><span class="v" style="font-size: 12pt;">{{ $order->customer_name }}</span></div>
+                    <div class="kv"><span class="k">No. Pesanan &amp; Status</span><span class="v">{{ $order->order_number }}</span> &bull; LUNAS</div>
+                    <div class="kv"><span class="k">No. WhatsApp / Telepon</span><span class="v">{{ $customerPhone }}</span></div>
+                    <div class="kv"><span class="k">Tanggal Pesanan</span><span class="v">{{ $order->created_at->translatedFormat('d F Y, H:i') }} WIB</span></div>
                 </td>
                 <td style="width: 4%;"></td>
                 <td class="ticket-card">
                     <h4>Lokasi Workshop Pengerjaan</h4>
-                    <div class="ticket-card-content">
-                        <strong>{{ \App\Models\BusinessSetting::get('shop_name', 'CarTune SCA') }} — {{ \App\Models\BusinessSetting::get('shop_tagline', 'SCA Audio Purwokerto') }}</strong><br>
-                        📍 {{ \App\Models\BusinessSetting::get('shop_address', 'Jl. Moch. Besar No. 12, Kutasari, Purwokerto, Jawa Tengah') }}<br><br>
-                        <strong>Jam Operasional:</strong><br>
-                        {{ \App\Models\BusinessSetting::get('operating_hours', 'Senin – Sabtu, 08:30 – 17:00 WIB') }}<br><br>
-                        <strong>Kontak Bengkel:</strong><br>
-                        WhatsApp: {{ \App\Models\BusinessSetting::get('whatsapp_number', '0812-3456-7890') }}
-                    </div>
+                    <div class="kv"><span class="k">Bengkel</span><span class="v">{{ $shopName }} — {{ $shopTagline }}</span></div>
+                    <div class="kv"><span class="k">Alamat</span>{{ $shopAddress }}</div>
+                    <div class="kv"><span class="k">Jam Operasional</span>{{ $operatingHours }}</div>
+                    <div class="kv"><span class="k">Kontak Bengkel</span>WhatsApp: {{ $shopWhatsapp }}</div>
                 </td>
             </tr>
         </table>
 
-        {{-- Workshop Scheduling Info (if order includes workshop service) --}}
         @if ($order->workshopBooking)
             <div class="workshop-schedule-card">
-                <h4>📅 Informasi Pengerjaan Workshop (Jasa Audio)</h4>
-                <table style="width: 100%; font-size: 10px; border-collapse: collapse;">
+                <div class="section-title">Informasi Pengerjaan Workshop (Jasa Audio)</div>
+                <table>
                     <tr>
-                        <td style="width: 25%; color: #166534; font-weight: 600;">Jasa / Layanan:</td>
-                        <td style="width: 75%; font-weight: bold; color: #09090b;">{{ $order->workshopBooking->service_name }}</td>
+                        <td class="label">Jasa / Layanan</td>
+                        <td class="value">{{ $order->workshopBooking->service_name }}</td>
                     </tr>
                     <tr>
-                        <td style="color: #166534; font-weight: 600;">Tanggal Pengerjaan:</td>
-                        <td style="font-weight: bold; color: #09090b;">{{ $order->workshopBooking->date_range_label }}</td>
+                        <td class="label">Tanggal Pengerjaan</td>
+                        <td class="value">{{ $order->workshopBooking->date_range_label }}</td>
                     </tr>
                     @if ($order->workshopBooking->duration_days)
                         <tr>
-                            <td style="color: #166534; font-weight: 600;">Estimasi Durasi:</td>
-                            <td style="font-weight: bold; color: #09090b;">{{ $order->workshopBooking->duration_days }} Hari ({{ $order->workshopBooking->time_range }})</td>
+                            <td class="label">Estimasi Durasi</td>
+                            <td class="value">{{ $order->workshopBooking->duration_days }} Hari ({{ $order->workshopBooking->time_range }})</td>
                         </tr>
                     @endif
                     @if ($order->workshopBooking->vehicle_type)
                         <tr>
-                            <td style="color: #166534; font-weight: 600;">Kendaraan:</td>
-                            <td style="font-weight: bold; color: #09090b;">{{ $order->workshopBooking->vehicle_type }}</td>
+                            <td class="label">Kendaraan</td>
+                            <td class="value">{{ $order->workshopBooking->vehicle_type }}</td>
                         </tr>
                     @endif
                 </table>
             </div>
         @endif
 
-        {{-- Checklist Jasa yang Dikerjakan --}}
-        <div style="margin-top: 10px;">
-            <div style="font-size: 11px; font-weight: bold; color: #09090b; margin-bottom: 6px; text-transform: uppercase;">
-                Daftar Jasa / Layanan Pengerjaan:
-            </div>
-            <table class="pickup-items-table">
-                <thead>
+        <div class="section-title">Daftar Jasa / Layanan Pengerjaan</div>
+        <table class="pickup-items-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%; text-align: center;">Cek</th>
+                    <th style="width: 58%;">Nama Jasa / Layanan</th>
+                    <th style="width: 17%; text-align: center;">Tipe</th>
+                    <th style="width: 17%; text-align: center;">Jumlah</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($order->items as $item)
                     <tr>
-                        <th style="width: 8%; text-align: center;">Cek</th>
-                        <th style="width: 62%;">Nama Jasa / Layanan</th>
-                        <th style="width: 15%; text-align: center;">Tipe</th>
-                        <th style="width: 15%; text-align: center;">Jumlah</th>
+                        <td style="text-align: center;">[ &nbsp; ]</td>
+                        <td><strong>{{ $item->item_name }}</strong></td>
+                        <td style="text-align: center;">{{ $item->isProduct() ? 'Produk' : 'Jasa Workshop' }}</td>
+                        <td style="text-align: center; font-weight: bold;">{{ $item->quantity }} layanan</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach ($order->items as $item)
-                        <tr>
-                            <td style="text-align: center; font-size: 13px;">[ &nbsp; ]</td>
-                            <td><strong>{{ $item->item_name }}</strong></td>
-                            <td style="text-align: center;">{{ $item->isProduct() ? 'Produk' : 'Jasa Workshop' }}</td>
-                            <td style="text-align: center; font-weight: bold;">{{ $item->quantity }} layanan</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                @endforeach
+            </tbody>
+        </table>
 
-        {{-- Tanda Tangan & Serah Terima --}}
-        <table style="width: 100%; margin-top: 18px; border-collapse: collapse;">
+        <table class="signature-table">
             <tr>
-                <td style="width: 45%; text-align: center; font-size: 10px; color: #52525b; vertical-align: top;">
-                    Pelanggan Pemesan,<br><br><br><br>
+                <td>
+                    Pelanggan Pemesan,
+                    <div class="signature-space"></div>
                     ( <strong>{{ $order->customer_name }}</strong> )
                 </td>
                 <td style="width: 10%;"></td>
-                <td style="width: 45%; text-align: center; font-size: 10px; color: #52525b; vertical-align: top;">
-                    Staf / Teknisi Bengkel SCA,<br><br><br><br>
-                    ( .................................................. )
+                <td>
+                    Staf / Teknisi Bengkel SCA,
+                    <div class="signature-space"></div>
+                    ( ........................................ )
                 </td>
             </tr>
         </table>
 
-        {{-- Ketentuan Pengerjaan --}}
         <div class="rules-box">
-            <strong>Petunjuk & Ketentuan Pengerjaan Workshop:</strong>
+            <strong>Petunjuk &amp; Ketentuan Pengerjaan Workshop:</strong>
             <ol>
                 <li>Tiket ini merupakan tanda bukti sah pemesanan layanan workshop yang telah lunas diverifikasi.</li>
                 <li>Harap datang ke bengkel sesuai tanggal pengerjaan yang tertera di atas.</li>

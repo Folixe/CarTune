@@ -199,7 +199,7 @@
 {{-- Top Header: CarTune SCA (Fixed at Top) --}}
 <header class="cust-topbar fixed top-0 inset-x-0 z-40 h-16 px-4 lg:pl-64 transition-all">
     <div class="mx-auto w-full max-w-7xl h-full flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
             {{-- Unified Sidebar Toggle Button (Desktop & Mobile) --}}
             <button type="button"
                 id="customer-sidebar-toggle"
@@ -207,7 +207,7 @@
                 aria-label="Toggle Menu Navigasi"
                 aria-expanded="true"
                 title="Sembunyikan / Tampilkan Sidebar"
-                class="inline-flex items-center justify-center p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-lime-400/40 transition">
+                class="inline-flex shrink-0 items-center justify-center p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-lime-400/40 transition">
                 {{-- Hamburger menu icon (shown when sidebar is collapsed/closed) --}}
                 <svg id="sidebar-icon-menu" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -218,17 +218,17 @@
                 </svg>
             </button>
 
-            <a href="{{ route('dashboard') }}" class="cust-workspace-label shrink-0">
-                SCA AUDIO / CUSTOMER WORKSPACE
+            <a href="{{ route('dashboard') }}" class="cust-workspace-label truncate">
+                SCA AUDIO<span class="hidden sm:inline"> / CUSTOMER WORKSPACE</span>
             </a>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex min-w-0 items-center gap-3">
             {{-- User identifier badge --}}
-            <a href="{{ route('profile') }}" class="cust-user-pill">
+            <a href="{{ route('profile') }}" class="cust-user-pill max-w-[11rem] sm:max-w-none">
                 <span class="cust-user-dot"></span>
-                <span class="font-semibold text-white">{{ auth()->user()->name }}</span>
-                <span class="text-zinc-400">&middot; Pembeli</span>
+                <span class="truncate font-semibold text-white">{{ auth()->user()->name }}</span>
+                <span class="hidden shrink-0 text-zinc-400 sm:inline">&middot; Pembeli</span>
             </a>
         </div>
     </div>

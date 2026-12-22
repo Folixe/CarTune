@@ -49,7 +49,7 @@
         </div>
 
         <div class="pt-2 flex justify-end">
-            <button id="cartune-alert-btn" type="button" class="w-full sm:w-auto rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 px-5 py-2.5 text-xs sm:text-sm font-bold shadow-lg shadow-amber-500/20 transition focus:outline-none">
+            <button id="cartune-alert-btn" type="button" class="w-full sm:w-auto rounded-xl bg-[#D2FF28] hover:bg-[#C4F01A] text-zinc-950 px-5 py-2.5 text-xs sm:text-sm font-bold shadow-lg shadow-[#D2FF28]/20 transition focus:outline-none">
                 Saya Mengerti
             </button>
         </div>

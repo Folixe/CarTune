@@ -909,10 +909,12 @@
         </div>
     </header>
 
-    {{-- Flash Messages --}}
-    <div class="lp-container" style="padding-top: 0.5rem;">
-        @include('partials.flash')
-    </div>
+    {{-- Flash Messages (rendered only when present, so no light gap between header and hero) --}}
+    @if (session()->hasAny(['success', 'warning', 'error']) || $errors->any())
+        <div class="lp-container" style="padding-top: 0.5rem;">
+            @include('partials.flash')
+        </div>
+    @endif
 
     {{-- 1. HERO SECTION --}}
     <section class="lp-dark-pattern-sec lp-hero">

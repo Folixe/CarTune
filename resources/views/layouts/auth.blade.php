@@ -35,11 +35,11 @@
             position: relative;
             background-color: #111111;
             overflow: hidden;
-            padding: 2.25rem 2rem;
+            padding: 1.75rem 1.5rem;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            min-height: 250px;
+            min-height: 200px;
         }
         @media (min-width: 640px) {
             .login-left {
@@ -92,13 +92,19 @@
         }
 
         .login-hero-title {
-            margin: 2.15rem 0 0;
-            font-size: 2.15rem;
+            margin: 1.5rem 0 0;
+            font-size: 1.85rem;
             font-weight: 700;
             line-height: 1.14;
             letter-spacing: -0.025em;
             color: #FFFFFF;
             max-width: 11ch;
+        }
+        @media (min-width: 640px) {
+            .login-hero-title {
+                margin-top: 2.15rem;
+                font-size: 2.15rem;
+            }
         }
         @media (min-width: 1024px) {
             .login-hero-title {
@@ -121,8 +127,8 @@
             background-color: #F7F7F2;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            padding: 2.75rem 1.5rem 2.5rem;
+            justify-content: flex-start;
+            padding: 2rem 1.5rem 2.5rem;
         }
         @media (min-width: 640px) {
             .login-right {
@@ -131,7 +137,6 @@
         }
         @media (min-width: 1024px) {
             .login-right {
-                justify-content: flex-start;
                 padding: 7.25rem 5.5rem 3rem;
             }
         }
@@ -381,7 +386,6 @@
             <div class="login-form-container">
                 @include('partials.auth-back-button')
                 @yield('content')
-            </div>
             </div>
         </main>
     </div>
